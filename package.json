@@ -1,0 +1,10 @@
+{
+  "name": "ledgerlens",
+  "private": true,
+  "version": "0.1.0",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "npm run build --prefix frontend",
+    "test:browser": "npm run test:e2e --prefix frontend"
+  }
+}

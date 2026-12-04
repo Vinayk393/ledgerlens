@@ -1,0 +1,12 @@
+LedgerLens source code is offered under the MIT license in LICENSE.
+
+Consumer complaint records originate from the CFPB public Consumer Complaint
+Database. LedgerLens is independent of CFPB and is not endorsed by CFPB.
+Source provenance, extraction conditions and limitations are in docs/data-sources.md
+and docs/snapshot-manifest.json. Original labels and source links are preserved.
+The source-code license does not replace applicable upstream data terms.
+
+Qwen3 model weights are not included in this repository. Models are obtained
+separately through local Ollama. Actual model digests and runtime settings are
+recorded with investigations. Dependency licenses remain with their respective
+projects; self-hosted fonts are supplied by their installed font packages.

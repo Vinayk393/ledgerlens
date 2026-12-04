@@ -1,0 +1,143 @@
+"""Prepare inspectable local evaluation evidence; no deployment or invented scores."""
+
+import json
+import statistics
+from collections import Counter
+from datetime import datetime, timezone
+
+from ledgerlens.agent.protocol import PROMPT_VERSION
+from ledgerlens.evaluation.metrics import summarize
+from ledgerlens.export.investigations import REQUEST_FIELDS, RUN_FIELDS
+from ledgerlens.export.public import write
+from ledgerlens.ingestion.fetch import ROOT
+
+
+def main():
+    manifest = json.loads((ROOT / "data/evaluation/cases.json").read_text())
+    cases = {c["id"]: c for c in manifest["cases"]}
+    out = ROOT / "frontend/public/data"
+    expected_models = ["structured-workflow", "qwen3:4b", "qwen3:8b"]
+    selected = {}
+    experiments = ROOT / "data/evaluation/experiments"
+    for folder in sorted(experiments.iterdir(), key=lambda p: p.stat().st_mtime):
+        config = json.loads((folder / "configuration.json").read_text())
+        if (
+            config.get("scoring_version") != "ledgerlens-experiment-v3"
+            or config["corpus_sha256"] != manifest["sha256"]
+            or config["prompt_version"] != PROMPT_VERSION
+            or config["split"] != "all"
+            or config["case_ids"]
+            or config["repeats"] != 1
+        ):
+            continue
+        for model in config["models"]:
+            predictions = []
+            for path in sorted(folder.glob(model.replace(":", "-") + "-*.json")):
+                prediction = json.loads(path.read_text())
+                if prediction.get("case_id") in cases:
+                    predictions.append(prediction)
+            if predictions:
+                selected[model] = (folder, config, predictions)
+    summaries = []
+    all_cases = []
+    for model in expected_models:
+        item = selected.get(model)
+        if not item:
+            summaries.append(
+                {
+                    "model": model,
+                    "completed": 0,
+                    "expected": 60,
+                    "status": "not_run",
+                    "full_task_success": None,
+                }
+            )
+            continue
+        folder, config, predictions = item
+        complete = len({p["case_id"] for p in predictions}) == 60
+        summary = {
+            "model": model,
+            "completed": len(predictions),
+            "expected": 60,
+            "status": "complete_unreviewed" if complete else "incomplete",
+            "full_task_success": None,
+            "human_evidence_support": "unreviewed",
+            "configuration": f"/data/evaluation/{folder.name}-configuration.json",
+        }
+        write(out / f"evaluation/{folder.name}-configuration.json", config)
+        # Summaries are available only for a complete fixed set, never partial scores.
+        if complete:
+            summary.update(
+                median_latency_ms=statistics.median(
+                    p["record"]["elapsed_ms"] for p in predictions
+                ),
+                median_tokens=statistics.median(
+                    p["record"]["token_usage"] for p in predictions
+                ),
+                invalid_calls=sum(
+                    p["record"]["invalid_calls_or_outputs"] for p in predictions
+                ),
+                automatic_checks_pass=sum(
+                    p["scoring"]["automatic_checks_pass"] for p in predictions
+                ),
+                failures=dict(
+                    Counter(
+                        p["scoring"]["failure_category"]
+                        for p in predictions
+                        if p["scoring"]["failure_category"]
+                    )
+                ),
+            )
+        summary["metrics"] = summarize(predictions, cases)
+        summaries.append(summary)
+        for p in predictions:
+            record = {k: v for k, v in p["record"].items() if k in RUN_FIELDS}
+            record["model_requests"] = [
+                {k: v for k, v in r.items() if k in REQUEST_FIELDS}
+                for r in record["model_requests"]
+            ]
+            c = cases[p["case_id"]]
+            artifact = {**p, "record": record, "case": c, "human_review": None}
+            name = f"{model.replace(':', '-')}-{c['id']}.json"
+            write(out / "evaluation/cases" / name, artifact)
+            all_cases.append(
+                {
+                    "case_id": c["id"],
+                    "model": model,
+                    "kind": c["kind"],
+                    "split": c["split"],
+                    "question": c["question"],
+                    "status": record["status"],
+                    "outcome": record["final"]["status"]
+                    if record["final"]
+                    else "execution_failed",
+                    "automatic_checks_pass": p["scoring"]["automatic_checks_pass"],
+                    "latency_ms": record["elapsed_ms"],
+                    "tokens": record["token_usage"],
+                    "failure_category": p["scoring"]["failure_category"],
+                    "artifact": "/data/evaluation/cases/" + name,
+                }
+            )
+    write(out / "evaluation/case-manifest.json", manifest)
+    index = {
+        "status": "local_unpublished_experiment",
+        "publication_status": "unpublished",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "snapshot_id": manifest["snapshot_id"],
+        "case_version": manifest["version"],
+        "case_sha256": manifest["sha256"],
+        "review_status": "Human evidence-support labels unreviewed. Full-task accuracy and evidence-support scores withheld.",
+        "metric_definition": "Automatic checks cover expected behavior, intended scope, DuckDB reference numbers, resolvable citations and required claims. They are not human-reviewed full-task success.",
+        "sampling": "One fixed-seed sample per case. No pass@3 or pass^3 estimate from single samples.",
+        "baseline_input": "Structured workflow receives explicit user form inputs; agents receive the question. Baseline does not perform natural-language interpretation.",
+        "models": summaries,
+        "cases": all_cases,
+    }
+    write(out / "evaluations.json", index)
+    print(
+        json.dumps({"models": summaries, "case_predictions": len(all_cases)}, indent=2)
+    )
+
+
+if __name__ == "__main__":
+    main()

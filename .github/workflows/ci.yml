@@ -1,0 +1,55 @@
+name: LedgerLens software checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7-alpine
+        env:
+          POSTGRES_DB: ledgerlens
+          POSTGRES_USER: ledgerlens
+          POSTGRES_PASSWORD: local-ledgerlens-only
+        ports: [54329:5432]
+        options: >-
+          --health-cmd "pg_isready -U ledgerlens"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      LEDGERLENS_INTEGRATION: '1'
+      LEDGERLENS_FIXTURE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.12'
+          python-version: '3.12'
+      - run: uv sync --project backend --frozen
+      - run: backend/.venv/bin/python scripts/prepare_ci_snapshot.py
+      - run: backend/.venv/bin/alembic -c backend/alembic.ini upgrade head
+      - run: backend/.venv/bin/python -m ledgerlens.ingestion.load
+      - run: backend/.venv/bin/python -m ledgerlens.ingestion.load
+      - run: backend/.venv/bin/pytest -q backend/tests
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm run build --prefix frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - run: cd frontend && npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8765 --directory frontend/out --bind 127.0.0.1 &
+      - run: python3 -m http.server 8000 --directory frontend/out --bind 127.0.0.1 &
+      - run: npm run test:e2e --prefix frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: explore-screenshots
+          path: outputs/

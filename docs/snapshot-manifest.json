@@ -1,0 +1,117 @@
+{
+  "snapshot_id": "cfpb-2024-2025-2737cb4ab976",
+  "schema_version": 1,
+  "raw_partition_rows": 166777,
+  "exact_overlap_rows_removed": 631,
+  "outside_scope_rows_removed": 179,
+  "upstream_date_semantics": "Observed inclusive upper day; documented exclusive upper bound is inaccurate. Exact overlapping boundary records verified equal before deduplication; local dates use half-open boundaries.",
+  "product_labels": [
+    "Credit card"
+  ],
+  "date_start": "2024-01-01",
+  "date_end_exclusive": "2026-01-01",
+  "row_count": 165967,
+  "unique_ids": 165967,
+  "missing_state": 637,
+  "missing_narratives": 165967,
+  "narrative_status": "Removed from upstream September 2026; unavailable for every record in this snapshot.",
+  "category_mapping": "Identity only: preserve every original issue and company label. No merging.",
+  "issues": [
+    "Advertising and marketing, including promotional offers",
+    "Closing your account",
+    "Credit monitoring or identity theft protection services",
+    "Fees or interest",
+    "Getting a credit card",
+    "Improper use of your report",
+    "Incorrect information on your report",
+    "Other features, terms, or problems",
+    "Problem when making payments",
+    "Problem with a company's investigation into an existing problem",
+    "Problem with a purchase shown on your statement",
+    "Problem with fraud alerts or security freezes",
+    "Struggling to pay your bill",
+    "Trouble using your card",
+    "Unable to get your credit report or credit score"
+  ],
+  "sources": [
+    {
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-01-01&date_received_max=2024-07-01&product=Credit+card&format=csv",
+      "retrieved_at": "2026-12-03T10:58:15.797466+00:00",
+      "sha256": "e145b9ac6991fdd6f2184eb0a8b5510423960ce54d2daad08d5a1fd4721173af",
+      "bytes": 11382603,
+      "status": 200,
+      "filters": {
+        "date_received_min": "2024-01-01",
+        "date_received_max": "2024-07-01",
+        "product": "Credit card",
+        "format": "csv"
+      }
+    },
+    {
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2024-07-01&date_received_max=2025-01-01&product=Credit+card&format=csv",
+      "retrieved_at": "2026-12-03T10:58:17.081558+00:00",
+      "sha256": "e7c957f285629ed3f060958855ab6f975277ae2bc325c6dad3ac8cc5c2106b2e",
+      "bytes": 13059468,
+      "status": 200,
+      "filters": {
+        "date_received_min": "2024-07-01",
+        "date_received_max": "2025-01-01",
+        "product": "Credit card",
+        "format": "csv"
+      }
+    },
+    {
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2025-01-01&date_received_max=2025-07-01&product=Credit+card&format=csv",
+      "retrieved_at": "2026-12-03T10:58:26.720215+00:00",
+      "sha256": "cd4fc2b8719b68b88a8bcb1afa71b64241cf103f86a74747849d882fa581a0a5",
+      "bytes": 13886171,
+      "status": 200,
+      "filters": {
+        "date_received_min": "2025-01-01",
+        "date_received_max": "2025-07-01",
+        "product": "Credit card",
+        "format": "csv"
+      }
+    },
+    {
+      "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?date_received_min=2025-07-01&date_received_max=2026-01-01&product=Credit+card&format=csv",
+      "retrieved_at": "2026-12-03T10:58:26.506101+00:00",
+      "sha256": "2530a790c37e1664f2f59e59d6b7d858f7497bbc5636797d9757e63c9511779c",
+      "bytes": 14890673,
+      "status": 200,
+      "filters": {
+        "date_received_min": "2025-07-01",
+        "date_received_max": "2026-01-01",
+        "product": "Credit card",
+        "format": "csv"
+      }
+    }
+  ],
+  "partitions": [
+    {
+      "start": "2024-01-01",
+      "upstream_end_inclusive": "2024-07-01",
+      "rows": 35500,
+      "sha256": "e145b9ac6991fdd6f2184eb0a8b5510423960ce54d2daad08d5a1fd4721173af"
+    },
+    {
+      "start": "2024-07-01",
+      "upstream_end_inclusive": "2025-01-01",
+      "rows": 40820,
+      "sha256": "e7c957f285629ed3f060958855ab6f975277ae2bc325c6dad3ac8cc5c2106b2e"
+    },
+    {
+      "start": "2025-01-01",
+      "upstream_end_inclusive": "2025-07-01",
+      "rows": 43617,
+      "sha256": "cd4fc2b8719b68b88a8bcb1afa71b64241cf103f86a74747849d882fa581a0a5"
+    },
+    {
+      "start": "2025-07-01",
+      "upstream_end_inclusive": "2026-01-01",
+      "rows": 46840,
+      "sha256": "2530a790c37e1664f2f59e59d6b7d858f7497bbc5636797d9757e63c9511779c"
+    }
+  ],
+  "parquet_sha256": "8cee0c83f22f8c3f68c67178ec1b7070550bf0b0fadeef95963b659e32a5382b"
+}

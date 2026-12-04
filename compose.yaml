@@ -1,0 +1,19 @@
+name: build-ledgerlens-an-evidence-first-consumer
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: ledgerlens
+      POSTGRES_USER: ledgerlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-ledgerlens-only}
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - ledgerlens-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerlens"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  ledgerlens-pg:

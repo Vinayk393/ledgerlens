@@ -1,0 +1,26 @@
+work/
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.env
+.DS_Store
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+/data/
+*.log
+
+*.tsbuildinfo
+
+# Review artifacts are selected deliberately; runtime/debug screenshots stay local.
+/outputs/*
+!/outputs/explore-revised-1440.png
+!/outputs/explore-revised-390.png
+!/outputs/investigations-1440-full.png
+!/outputs/investigations-390-full.png
+!/outputs/evaluation-1440-full.png
+!/outputs/evaluation-390-full.png
+!/outputs/ledgerlens-walkthrough.webm
