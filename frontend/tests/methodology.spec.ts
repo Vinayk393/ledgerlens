@@ -43,7 +43,7 @@ test("Public routes use static files and have no local-service requests", async 
     "/evaluation/",
     "/methodology/",
   ]) {
-    await page.goto(route);
+    await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("main h1")).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Main navigation" }),

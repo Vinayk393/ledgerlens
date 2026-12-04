@@ -76,7 +76,7 @@ test("Public static origin explains local requirements without contacting the AP
   page.on("request", (r) => {
     if (r.url().includes("/investigate")) calls.push(r.url());
   });
-  await page.goto("/local/");
+  await page.goto("/local/", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: "Open the local application" }),
   ).toBeVisible();

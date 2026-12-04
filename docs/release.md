@@ -1,10 +1,10 @@
 # Local release preparation
 
-Status: GitHub repository and static Production site published. The owner approved the first Vercel Production upload after the CLI rejected a preview-first deployment. The 8B evaluation remains visibly incomplete until all 60 checkpoints finish; a final export, build and deployment are pending.
+Status: GitHub repository and static Production site published. The owner approved the first Vercel Production upload after the CLI rejected a preview-first deployment. All three 60-case workflow recordings are complete and the final export is prepared; the final static redeployment and hosted verification remain pending.
 
 GitHub destination: [Vinayk393/ledgerlens](https://github.com/Vinayk393/ledgerlens), created through the verified GitHub Desktop account. The pushed HEAD was verified with `git ls-remote`. The owner requested public publication and profile pinning. No personal access token or password was used.
 
-Vercel destination: [ledgerlens-umber.vercel.app](https://ledgerlens-umber.vercel.app), project `alpha-bfea/ledgerlens` under the existing **Alpha Hobby** scope. The CLI required the first deployment to target Production; the owner explicitly approved it. The first build exposed an overbroad `.vercelignore` rule, which was corrected before the successful build. Four key hosted JSON files were checked byte-for-byte against local exports. Project settings pin Node 24, frontend install/build commands and `frontend/out` static output; Vercel Authentication was disabled so visitors can reach the site. The final evaluation export still needs a redeployment.
+Vercel destination: [ledgerlens-umber.vercel.app](https://ledgerlens-umber.vercel.app), project `alpha-bfea/ledgerlens` under the existing **Alpha Hobby** scope. The CLI required the first deployment to target Production; the owner explicitly approved it. The first build exposed an overbroad `.vercelignore` rule, which was corrected before the successful build. Four key hosted JSON files were checked byte-for-byte against local exports. Project settings pin Node 24, frontend install/build commands and `frontend/out` static output; Vercel Authentication was disabled so visitors can reach the site. Vercel Git is connected to `Vinayk393/ledgerlens` on `main`. The final evaluation export still needs a redeployment.
 
 ## Exact publication boundaries
 
@@ -26,6 +26,6 @@ The repository-root package manifest declares Node 24 for Vercel; its build dele
 
 Destination verification: the GitHub connector is authenticated to a different account. Do not use it to create or push this repository. Chrome settings were refreshed and verified as `Vinayk393`, matching the owner's existing Vercel-linked repositories. Use the requested Chrome/GitHub Desktop flow, not new passwords or personal-access tokens. No account settings were changed.
 
-Vercel rejected a preview-only first deployment because the project had no prior deployments. The owner authorized the required first Production deployment to `alpha-bfea/ledgerlens`. The site is currently public with an honestly incomplete evaluation export. Do not describe incomplete 8B results as final.
+Vercel rejected a preview-only first deployment because the project had no prior deployments. The owner authorized the required first Production deployment to `alpha-bfea/ledgerlens`. The first public site displayed an honestly incomplete evaluation; the completed 8B export will replace it in the next deployment.
 
 Deployment tooling: Vercel CLI 68.6.0 is installed only under ignored `work/release-tools`, with its own lockfile; no global installation is required. Official documentation confirms CLI deployments without `--prod` target preview: https://vercel.com/docs/deployments/environments . GitHub Desktop manages the verified `Vinayk393` checkout; the connected GitHub app and shell CLI have different identities and must not be used for repository publication under this account.

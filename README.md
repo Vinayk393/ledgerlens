@@ -9,14 +9,21 @@ LedgerLens is an evidence-first research workspace for students, researchers, jo
 - Built an evidence-first CFPB research workspace over a frozen, independently reconciled **165,967-record** credit-card complaint snapshot, with interactive comparisons and source-linked calculations.
 - Implemented shared, typed analytical tools across FastAPI, a local Ollama agent, and a stdio MCP server; cross-checked PostgreSQL results against independent DuckDB queries over Parquet.
 - Delivered a static Next.js exploration site with shareable filters, accessible charts and evidence views, recorded model investigations, and inspectable evaluation artifacts that run without a hosted database or model service.
+- Published a 60-case, independently labeled evaluation with checkpointed Qwen3 runs and downloadable per-case evidence; measured 55/60 automatic checks for 4B v20 and 57/60 for 8B v21, with protocol and runtime differences disclosed.
 
-Model evaluation results should be added to a resume only after the final study and its review status are verified.
+These automatic checks are software-scored against authored cases; they are not human-reviewed full-task success or a controlled 4B-versus-8B benchmark.
 
 ![Explore screenshot](outputs/explore-revised-1440.png)
 
-**Public static site:** [LedgerLens on Vercel](https://ledgerlens-umber.vercel.app). **Source:** [Vinayk393/ledgerlens](https://github.com/Vinayk393/ledgerlens). The static frontend contains real aggregates, bounded record examples and actual saved-run artifacts. Local free-text investigations use PostgreSQL and Ollama. No paid services, remote database or cloud model account is required. The 8B evaluation remains explicitly incomplete while its checkpointed study finishes.
+[Watch the 18-second recorded walkthrough](outputs/ledgerlens-walkthrough.webm) · [Chapters and recording provenance](outputs/walkthrough-chapters.json)
+
+**Public static site:** [LedgerLens on Vercel](https://ledgerlens-umber.vercel.app). **Source:** [Vinayk393/ledgerlens](https://github.com/Vinayk393/ledgerlens). The static frontend contains real aggregates, bounded record examples and actual saved-run artifacts. Local free-text investigations use PostgreSQL and Ollama. No paid services, remote database or cloud model account is required.
 
 CFPB removed narratives in September 2026. This snapshot has no narrative text; source records preserve classifications and response fields. No quotes have been fabricated.
+
+## Recorded evaluation
+
+All three workflows have 60 saved predictions on the same authored cases: structured filter-and-report **60/60**, Qwen3 4B **55/60**, and Qwen3 8B **57/60** passing automatic checks. The 4B run used prompt v20 and Ollama 0.30.10; the 8B run used prompt v21 and Ollama 0.40.21. These figures describe each run and cannot isolate model-size effects. There are no human evidence-support judgments, so full-task success and semantic evidence-support scores remain withheld. The evaluation page links each configuration, expected label, actual answer, trace and failure. Single seeded samples do not support pass@3 or pass^3.
 
 ## Local workspace
 
