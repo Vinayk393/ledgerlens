@@ -35,3 +35,13 @@ These commands do not deploy, upload or make source/data public. The static reco
 Final evidence selection uses a schema-constrained boolean ballot, rather than an array that Qwen repeatedly populated with duplicate handles. Only selected true entries become claims; the application never adds unselected claims. Completed comparisons require a cited total and requests for examples require an inspected source citation. Empty optional dimension slots normalize to absent filters before validation; nonempty original company/issue strings remain unchanged. Date overlap is rejected before native dispatch. Earlier failed and incomplete attempts remain in local checkpoints.
 
 The native call remains observable and must match the validated planner action and arguments. This two-stage arrangement is deliberately narrow and adds latency; it is not an unconstrained agent or an accuracy guarantee. Actual request timings, budgets and provenance travel with each run.
+
+## v20 empty-evidence contract
+
+Development testing exposed an empty-selection format mismatch for an abstention request. Nonempty evidence still uses an explicit boolean ballot. No-evidence finalization now requires an empty claims array (and safely accepts the empty object/omitted optional claims from older recordings only when there are zero eligible references). Capability-gated questions proceed directly to the actual final model request. A completed data report still requires its relevant evidence and total.
+
+A finish action has no tool arguments; unvalidated intermediate planner prose is discarded rather than treated as an execution event or answer. Export sanitation applies the same rule to earlier recordings. Actual native calls, validated arguments, results, durations and structured errors remain preserved. Real development guard reruns produced clarification in 4.28s and unsupported customer-denominator abstention in 6.24s; these are individual recordings, not accuracy scores.
+
+## Public input scope
+
+The API/CLI question entry points conservatively reject explicit requests for other products, years outside coverage, and dated natural-language windows without quarter labels or an explicit full-snapshot scope. This prevents substituting credit cards or rounding May/annual requests to a quarter. The shared analytical API/MCP functions still accept exact validated day boundaries. The compact free-text workflow currently supports explicit quarters and the whole snapshot, plus ID inspection. These input guards are outside the direct-Agent experiment and do not change its frozen v20 prompts, schemas, capability rules or cases.

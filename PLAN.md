@@ -126,3 +126,11 @@ The static server is `python3 -m http.server 8765 --directory frontend/out --bin
 - Added CI-snapshot overwrite protection: an existing research manifest cannot be replaced by the software fixture generator. Focused evaluation tests: 5 passed, including this data-loss guard and distinct pass@3/pass^3 fixture checks.
 - Added project-local command helper and release inventory generator. Initial local inventory: ~7.7 MB deliberately selected source/artifacts and ~7.3 MB built static files; regenerate after final model exports. Raw/runtime 2.8 GB remains local/ignored.
 - GitHub/Vercel destinations are proposals only; no external source/data publication or deployment. Selected screenshot and recording artifacts are allowlisted deliberately.
+
+### Final protocol freeze and local checks
+- v19 development abstention case exposed an empty-evidence ballot mismatch. Corrected in v20 before the final full cohort. Earlier v19 partial predictions (including one completed held-out numeric prediction) remain local diagnostics and are not pooled with v20 scores. The correction was based on development case 18, not a held-out failure.
+- v20 real guard reruns: ambiguous `b0381a0b-dfca-4cc2-9d33-21f21110327f` clarification (4.28s); rate `b3ee99bb-1713-4cf1-a07f-fc0de05cf481` unsupported (6.24s). Mandatory final schema fields and strict no-evidence handling have regression coverage.
+- Latest full PostgreSQL/backend run: 37 passed; upstream Starlette/httpx warning only. Ruff passes. Explore after restoring its calculation callback: 8 Playwright tests pass across all three widths.
+- Final v20 experiment configuration: `data/evaluation/experiments/a23407e7f51678a3`, model log `work/evaluation-models-v20.log`; one model at a time. No further prompt/schema/capability changes during this cohort. Baseline v20 separately completes 60 cases.
+- Local commits: `d0a7b54` initial coherent application; `f3fd56c` empty-evidence/privacy hardening and calculation cleanup. Neither pushed; no remote configured.
+- Clean Linux npm install/static build succeeded in the official Playwright container under its bundled Node 26.14 (engine warning expected); primary local build and configured CI/Vercel runtime remain Node 24.23/24.x. This is additional cross-platform validation, not an assertion that hosted CI has run.

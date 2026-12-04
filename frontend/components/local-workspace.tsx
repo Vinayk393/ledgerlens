@@ -49,7 +49,13 @@ export default function LocalWorkspace() {
         throw Error(
           typeof body.detail === "string"
             ? body.detail
-            : JSON.stringify(body.detail),
+            : Array.isArray(body.detail)
+              ? body.detail
+                  .map((item: { msg: string }) =>
+                    item.msg.replace(/^Value error, /i, ""),
+                  )
+                  .join(" ")
+              : "The local request could not be validated.",
         );
       }
       setRun(await response.json());
@@ -144,9 +150,10 @@ export default function LocalWorkspace() {
                 )}
               </div>
               <p className="muted">
-                Specify geography and date periods. Native tools supply the
-                data; the application renders model-selected evidence into exact
-                calculations. Run one model at a time.
+                Specify geography and explicit quarters, or the whole 2024–2025
+                snapshot. Native tools supply the data; the application renders
+                model-selected evidence into exact calculations. Run one model
+                at a time.
               </p>
             </form>
             {busy && (

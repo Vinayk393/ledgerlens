@@ -2,8 +2,9 @@ import asyncio
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ledgerlens.agent.input_scope import validate_question_scope
 from ledgerlens.agent.runtime import Agent, Settings
 from ledgerlens.ingestion.fetch import ROOT
 from ledgerlens.repository.db import engine
@@ -54,6 +55,11 @@ def list_records(args: ListArgs):
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     model: str = "qwen3:4b"
+
+    @field_validator("question")
+    @classmethod
+    def supported_scope(cls, value):
+        return validate_question_scope(value)
 
 
 @app.post("/investigate")
