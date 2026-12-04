@@ -57,3 +57,61 @@ def validate_question_scope(question: str) -> str:
             "The local question workflow currently accepts explicit quarters (for example Q2 2025) or the whole 2024–2025 snapshot. Specify that scope; other date windows will not be approximated."
         )
     return question
+
+
+# Standard USPS geography names, used only to reject an unambiguous scope mismatch.
+STATE_NAMES_TO_CODES = dict(
+    pair.split(":")
+    for pair in (
+        "Alabama:AL|Alaska:AK|Arizona:AZ|Arkansas:AR|California:CA|Colorado:CO|"
+        "Connecticut:CT|Delaware:DE|District of Columbia:DC|Florida:FL|Georgia:GA|"
+        "Hawaii:HI|Idaho:ID|Illinois:IL|Indiana:IN|Iowa:IA|Kansas:KS|Kentucky:KY|"
+        "Louisiana:LA|Maine:ME|Maryland:MD|Massachusetts:MA|Michigan:MI|Minnesota:MN|"
+        "Mississippi:MS|Missouri:MO|Montana:MT|Nebraska:NE|Nevada:NV|New Hampshire:NH|"
+        "New Jersey:NJ|New Mexico:NM|New York:NY|North Carolina:NC|North Dakota:ND|"
+        "Ohio:OH|Oklahoma:OK|Oregon:OR|Pennsylvania:PA|Rhode Island:RI|South Carolina:SC|"
+        "South Dakota:SD|Tennessee:TN|Texas:TX|Utah:UT|Vermont:VT|Virginia:VA|"
+        "Washington:WA|West Virginia:WV|Wisconsin:WI|Wyoming:WY|Puerto Rico:PR|Guam:GU|"
+        "Virgin Islands:VI"
+    ).split("|")
+)
+
+
+def validate_selected_scope(question: str, name: str, arguments: dict) -> None:
+    """Reject obvious geography substitution; never rewrite a model's arguments.
+
+    This is a conservative check, not a general natural-language parser. Multi-state
+    questions still require clarification rather than a silent single-state answer.
+    """
+    if name == "get_complaint":
+        return
+    from ledgerlens.agent.capabilities import STATE_CODES
+
+    states = set(re.findall(r"\b(?:" + "|".join(STATE_CODES) + r")\b", question))
+    for label, code in STATE_NAMES_TO_CODES.items():
+        # Longest-state-name matches avoid treating West Virginia as Virginia.
+        if re.search(r"\b" + re.escape(label) + r"\b", question, re.I):
+            states.add(code)
+    if re.search(r"\bWest Virginia\b", question, re.I):
+        without = re.sub(r"\bWest Virginia\b", "", question, flags=re.I)
+        if not re.search(r"\bVirginia\b|\bVA\b", without, re.I):
+            states.discard("VA")
+    if re.search(r"\bmissing geography\b|state=MISSING", question, re.I):
+        states.add("MISSING")
+    national = bool(
+        re.search(
+            r"\bnationwide\b|\bnational(?:ly)?(?: credit.card)? complaints?\b|\bUnited States\b",
+            question,
+            re.I,
+        )
+    )
+    if len(states) > 1 or (states and national):
+        raise ValueError(
+            "Multiple geographies require separate explicit analyses; do not choose one silently"
+        )
+    if len(states) == 1 and arguments.get("state") != next(iter(states)):
+        raise ValueError(
+            "Selected state differs from the explicit question geography; correct the state filter"
+        )
+    if national and arguments.get("state") is not None:
+        raise ValueError("A national question requires no state filter")

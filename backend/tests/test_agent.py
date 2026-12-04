@@ -398,3 +398,54 @@ def test_no_evidence_contract_cannot_invent_claims():
             ),
             {},
         )
+
+
+@pytest.mark.asyncio
+async def test_tool_failure_reaches_next_model_context(tools, monkeypatch):
+    """Synthetic service failure checks context propagation, not model accuracy."""
+
+    def unavailable(*args):
+        raise RuntimeError("TEST_ONLY unavailable source")
+
+    monkeypatch.setattr(tools, "dispatch", unavailable)
+    responses = [
+        decision("get_complaint", {"complaint_id": "1"}),
+        {
+            "role": "assistant",
+            "tool_calls": [
+                {
+                    "function": {
+                        "name": "get_complaint",
+                        "arguments": {"complaint_id": "1"},
+                    }
+                }
+            ],
+        },
+        {
+            "role": "assistant",
+            "content": json.dumps(
+                {
+                    "status": "unsupported",
+                    "reason": "insufficient_evidence",
+                    "claims": {},
+                }
+            ),
+        },
+    ]
+    transport = mock_runtime(responses)
+    requests = []
+
+    async def capture(request):
+        if request.url.path == "/api/chat":
+            requests.append(json.loads(request.content))
+        return await transport.handle_async_request(request)
+
+    result = await MemoryAgent(tools, transport=httpx.MockTransport(capture)).run(
+        "Inspect complaint 1"
+    )
+    assert result["final"]["status"] == "unsupported"
+    assert result["events"][0]["error"]["type"] == "RuntimeError"
+    final_context = requests[-1]["messages"][-1]["content"]
+    assert "TEST_ONLY unavailable source" in final_context
+    assert "get_complaint" in final_context
+    assert result["evidence"] == {}

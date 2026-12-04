@@ -45,3 +45,7 @@ A finish action has no tool arguments; unvalidated intermediate planner prose is
 ## Public input scope
 
 The API/CLI question entry points conservatively reject explicit requests for other products, years outside coverage, and dated natural-language windows without quarter labels or an explicit full-snapshot scope. This prevents substituting credit cards or rounding May/annual requests to a quarter. The shared analytical API/MCP functions still accept exact validated day boundaries. The compact free-text workflow currently supports explicit quarters and the whole snapshot, plus ID inspection. These input guards are outside the direct-Agent experiment and do not change its frozen v20 prompts, schemas, capability rules or cases.
+
+### v21 safety fixes
+
+The local runtime rejects a selected state that conflicts with one unambiguous explicit geography in the question, rather than silently calculating a different scope. It does not rewrite model arguments or claim to implement a complete natural-language parser. Tool errors are included in subsequent bounded observations as well as actual execution events. Both changes have software regression checks. The exported 60-case model comparison remains the frozen v20 study and does not measure these later changes.

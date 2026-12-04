@@ -21,6 +21,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
 from ledgerlens.agent.capabilities import initial_capabilities
+from ledgerlens.agent.input_scope import validate_selected_scope
 from ledgerlens.agent.protocol import (
     CATALOG,
     DESCRIPTIONS,
@@ -455,6 +456,9 @@ class Agent:
                                     shared_arguments(
                                         decision.action, decision.arguments
                                     )
+                                    validate_selected_scope(
+                                        question, decision.action, decision.arguments
+                                    )
                                     if any(
                                         e["name"] == decision.action
                                         and e["arguments"] == decision.arguments
@@ -538,14 +542,15 @@ class Agent:
                                     compact = register_evidence(
                                         result, evidence, event_id
                                     )
-                                    observations.append(compact)
                                 except Exception as exc:
                                     errors += 1
                                     error = {
                                         "type": type(exc).__name__,
                                         "message": str(exc)[:500],
                                     }
-                                    result = compact = {"error": error}
+                                    result = compact = {"tool": name, "error": error}
+                                # Keep failures in the next bounded model context as well as the trace.
+                                observations.append(compact)
                                 record["events"].append(
                                     {
                                         "id": event_id,

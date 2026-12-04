@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-PROMPT_VERSION = "ledgerlens-native-v20"
+PROMPT_VERSION = "ledgerlens-native-v21"
 SYSTEM = """You are LedgerLens, a CFPB evidence-first research assistant.
 Use native tools for all data. Product is fixed to Credit card; NEVER use the product name as an issue filter. Keep exact company/issue labels. Dates are [start,end) in 2024-2025. CA means California. Use null or omit unspecified company/issue filters.
 Clarify if essential geography or comparison periods are absent; do not invent them. "National" means state=null; "missing geography" means state=MISSING. A total is denominator.count, NOT the first grouped row.
