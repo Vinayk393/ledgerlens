@@ -4,6 +4,14 @@ Explore consumer-finance complaints. Check every claim.
 
 LedgerLens is an evidence-first research workspace for students, researchers, journalists and consumer advocates. Its initial frozen CFPB snapshot contains **165,967 Credit card complaints received in 2024–2025**, including 637 with missing state. Counts describe recorded complaint volume, not customer complaint rates, company quality or causation.
 
+### Resume-ready project bullets
+
+- Built an evidence-first CFPB research workspace over a frozen, independently reconciled **165,967-record** credit-card complaint snapshot, with interactive comparisons and source-linked calculations.
+- Implemented shared, typed analytical tools across FastAPI, a local Ollama agent, and a stdio MCP server; cross-checked PostgreSQL results against independent DuckDB queries over Parquet.
+- Delivered a static Next.js exploration site with shareable filters, accessible charts and evidence views, recorded model investigations, and inspectable evaluation artifacts that run without a hosted database or model service.
+
+Model evaluation results and hosted release links should be added to a resume only after the final study and deployment are verified.
+
 ![Explore screenshot](outputs/explore-revised-1440.png)
 
 **Local development only. Source, data and production have not been published.** The static frontend contains real aggregates, bounded record examples and prepared saved-run artifacts. Local free-text investigations use PostgreSQL and Ollama. No paid services, remote database or cloud model account is required.
