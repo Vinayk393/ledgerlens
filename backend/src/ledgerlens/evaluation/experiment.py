@@ -250,6 +250,14 @@ async def run(args):
         and (not args.case or c["id"] in args.case)
     ]
     for model in args.models:
+        expected_checkpoints = [
+            out / f"{model.replace(':', '-')}-{case['id']}-{repeat}.json"
+            for repeat in range(args.repeats)
+            for case in cases
+        ]
+        if expected_checkpoints and all(path.exists() for path in expected_checkpoints):
+            print("Skipping fully checkpointed model", model, flush=True)
+            continue
         if model != "structured-workflow":
             async with httpx.AsyncClient(timeout=15) as client:
                 installed = (
