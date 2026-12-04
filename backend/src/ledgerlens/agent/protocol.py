@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-PROMPT_VERSION = "ledgerlens-native-v19"
+PROMPT_VERSION = "ledgerlens-native-v20"
 SYSTEM = """You are LedgerLens, a CFPB evidence-first research assistant.
 Use native tools for all data. Product is fixed to Credit card; NEVER use the product name as an issue filter. Keep exact company/issue labels. Dates are [start,end) in 2024-2025. CA means California. Use null or omit unspecified company/issue filters.
 Clarify if essential geography or comparison periods are absent; do not invent them. "National" means state=null; "missing geography" means state=MISSING. A total is denominator.count, NOT the first grouped row.
@@ -339,6 +339,7 @@ def selection_schema(registry):
     """One boolean per evidence option prevents repeated handles by construction."""
     schema = inline_schema(Selection.model_json_schema())
     options = claim_options(registry)
+    schema["required"] = ["status", "reason", "claims"]
     schema["properties"]["claims"] = {
         "type": "object",
         "properties": {code: {"type": "boolean"} for code in options},
@@ -346,13 +347,22 @@ def selection_schema(registry):
         "additionalProperties": False,
     }
     if not options:
+        schema["properties"]["claims"] = {
+            "type": "array",
+            "items": {"type": "string"},
+            "maxItems": 0,
+        }
         schema["properties"]["status"]["enum"] = ["clarification", "unsupported"]
     return schema
 
 
 def parse_selection(raw, registry):
     value = strict_loads(raw)
-    votes = value.get("claims")
+    if not isinstance(value, dict):
+        raise ValueError("Final selection must be an object")
+    votes = value.get("claims", [] if not claim_options(registry) else None)
+    if not claim_options(registry) and (votes == [] or votes == {}):
+        return Selection.model_validate({**value, "claims": []})
     if not isinstance(votes, dict) or set(votes) != set(claim_options(registry)):
         raise ValueError("Select true or false for every available evidence code")
     if any(type(v) is not bool for v in votes.values()):

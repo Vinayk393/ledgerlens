@@ -136,6 +136,8 @@ class Agent:
         )
         capability = initial_capabilities(question)
         next_actions = capability["actions"]
+        if next_actions == []:
+            phase = "final"
         record = {
             "id": str(uuid.uuid4()),
             "snapshot_id": self.tools.snapshot_id,
@@ -427,6 +429,9 @@ class Agent:
                                 decision = Decision.model_validate(
                                     strict_loads(message.get("content", ""))
                                 )
+                                if decision.action == "finish":
+                                    # A finish action has no tool arguments. Discard arbitrary intermediate prose.
+                                    decision.arguments = {}
                                 telemetry["selection"] = decision.model_dump()
                                 if decision.action == "finish":
                                     phase = "final"

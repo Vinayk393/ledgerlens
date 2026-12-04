@@ -742,125 +742,67 @@ export default function Explore() {
               ×
             </Dialog.Close>
             <Dialog.Description>
-              {["Investigations", "Evaluation", "Methodology"].includes(
-                metric ?? "",
-              )
-                ? "Project status and methodology"
-                : "Calculation and reproducible evidence"}
+              Calculation and reproducible evidence
             </Dialog.Description>
-            {metric === "Investigations" ? (
+            {index && result && (
               <>
-                <p>No validated saved model runs are published yet.</p>
-                <p>
-                  Recorded runs will include real execution events, model
-                  settings and evidence references. No inference is being
-                  simulated.
-                </p>
-              </>
-            ) : metric === "Evaluation" ? (
-              <>
-                <p>
-                  No reviewed real-model evaluation results have been published.
-                </p>
-                <p>
-                  Software fixture tests verify implementation behavior; they do
-                  not measure model accuracy.
-                </p>
-                <a href="/data/evaluations.json" download>
-                  Download evaluation status
+                <dl className="calculation">
+                  <dt>Period A</dt>
+                  <dd>
+                    {periodLabel(applied.a)} · {dateRange(applied.a).start} ≤
+                    date &lt; {dateRange(applied.a).end}
+                  </dd>
+                  <dt>Period B</dt>
+                  <dd>
+                    {periodLabel(applied.b)} · {dateRange(applied.b).start} ≤
+                    date &lt; {dateRange(applied.b).end}
+                  </dd>
+                  <dt>Calculation</dt>
+                  <dd>
+                    {result.rows.find((r) => r.issue === metric)
+                      ? (() => {
+                          const r = result.rows.find(
+                            (r) => r.issue === metric,
+                          )!;
+                          return `${fmt(r.b)} − ${fmt(r.a)} = ${signed(r.difference)} complaints for this issue`;
+                        })()
+                      : metric === "Period A"
+                        ? `${fmt(result.a)} distinct complaint IDs received in period A under the applied filters`
+                        : metric === "Period B"
+                          ? `${fmt(result.b)} distinct complaint IDs received in period B under the applied filters`
+                          : metric === "Percentage change"
+                            ? result.a
+                              ? `100 × (${result.b} − ${result.a}) / ${result.a} = ${result.percentage?.toFixed(4)}%`
+                              : "Not defined: period A denominator is zero."
+                            : `${fmt(result.b)} − ${fmt(result.a)} = ${signed(result.difference)} complaints`}
+                  </dd>
+                  <dt>Denominators</dt>
+                  <dd>
+                    All matching complaints: A = {fmt(result.a)}; B ={" "}
+                    {fmt(result.b)}. Includes records with unavailable
+                    narratives.
+                  </dd>
+                  <dt>Filters</dt>
+                  <dd>
+                    {stateName(applied.state)} ·{" "}
+                    {applied.company || "All companies"} ·{" "}
+                    {applied.issue || "All issues"}
+                  </dd>
+                  <dt>Snapshot</dt>
+                  <dd className="break">{index.snapshot.snapshot_id}</dd>
+                  <dt>Aggregate shard SHA-256</dt>
+                  <dd className="break mono">
+                    {index.shards[applied.state].sha256}
+                  </dd>
+                </dl>
+                <a href={`/data/shards/${applied.state}.json`} download>
+                  Download supporting aggregate shard
                 </a>
+                <p className="muted">
+                  Complete monthly × company × issue counts for this geography;
+                  no individual complaint database is downloaded.
+                </p>
               </>
-            ) : metric === "Methodology" ? (
-              <>
-                <p>
-                  Counts are distinct complaint IDs received by CFPB, using
-                  original product label “Credit card”, from January 1, 2024
-                  through December 31, 2025.
-                </p>
-                <p>
-                  Local date windows include the start and exclude the end.
-                  Issue and company labels are preserved. Missing geography is
-                  retained as an explicit filter.
-                </p>
-                <p>
-                  Complaint volumes are not customer complaint rates, measures
-                  of company quality, or causal evidence. The database is not a
-                  representative sample of all consumer experiences.
-                </p>
-                <p>
-                  Narrative text was removed by the source in September 2026. No
-                  narratives are available in this snapshot.
-                </p>
-                <a
-                  href="https://cfpb.github.io/api/ccdb/release-notes.html"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  CFPB release notes
-                </a>
-              </>
-            ) : (
-              index &&
-              result && (
-                <>
-                  <dl className="calculation">
-                    <dt>Period A</dt>
-                    <dd>
-                      {periodLabel(applied.a)} · {dateRange(applied.a).start} ≤
-                      date &lt; {dateRange(applied.a).end}
-                    </dd>
-                    <dt>Period B</dt>
-                    <dd>
-                      {periodLabel(applied.b)} · {dateRange(applied.b).start} ≤
-                      date &lt; {dateRange(applied.b).end}
-                    </dd>
-                    <dt>Calculation</dt>
-                    <dd>
-                      {result.rows.find((r) => r.issue === metric)
-                        ? (() => {
-                            const r = result.rows.find(
-                              (r) => r.issue === metric,
-                            )!;
-                            return `${fmt(r.b)} − ${fmt(r.a)} = ${signed(r.difference)} complaints for this issue`;
-                          })()
-                        : metric === "Period A"
-                          ? `${fmt(result.a)} distinct complaint IDs received in period A under the applied filters`
-                          : metric === "Period B"
-                            ? `${fmt(result.b)} distinct complaint IDs received in period B under the applied filters`
-                            : metric === "Percentage change"
-                              ? result.a
-                                ? `100 × (${result.b} − ${result.a}) / ${result.a} = ${result.percentage?.toFixed(4)}%`
-                                : "Not defined: period A denominator is zero."
-                              : `${fmt(result.b)} − ${fmt(result.a)} = ${signed(result.difference)} complaints`}
-                    </dd>
-                    <dt>Denominators</dt>
-                    <dd>
-                      All matching complaints: A = {fmt(result.a)}; B ={" "}
-                      {fmt(result.b)}. Includes records with unavailable
-                      narratives.
-                    </dd>
-                    <dt>Filters</dt>
-                    <dd>
-                      {stateName(applied.state)} ·{" "}
-                      {applied.company || "All companies"} ·{" "}
-                      {applied.issue || "All issues"}
-                    </dd>
-                    <dt>Snapshot</dt>
-                    <dd className="break">{index.snapshot.snapshot_id}</dd>
-                    <dt>Aggregate shard SHA-256</dt>
-                    <dd className="break mono">
-                      {index.shards[applied.state].sha256}
-                    </dd>
-                  </dl>
-                  <a href={`/data/shards/${applied.state}.json`} download>
-                    Download supporting aggregate shard
-                  </a>
-                  <p className="muted">
-                    Complete monthly × company × issue counts for this
-                    geography; no individual complaint database is downloaded.
-                  </p>
-                </>
-              )
             )}
           </Dialog.Content>
         </Dialog.Portal>

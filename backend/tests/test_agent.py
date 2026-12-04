@@ -123,9 +123,9 @@ async def test_clarification_without_tools(tools):
             }
         ),
     }
-    result = await MemoryAgent(
-        tools, transport=mock_runtime([decision(), message])
-    ).run("Compare complaints")
+    result = await MemoryAgent(tools, transport=mock_runtime([message])).run(
+        "Compare complaints"
+    )
     assert result["final"]["status"] == "clarification" and result["events"] == []
 
 
@@ -367,3 +367,34 @@ def test_missing_geography_or_year_cannot_be_assumed():
     assert initial_capabilities("Compare California complaints in Q2 and Q3 2025")[
         "actions"
     ] == ["compare_periods"]
+
+
+def test_no_evidence_contract_cannot_invent_claims():
+    from ledgerlens.agent.protocol import parse_selection, selection_schema
+
+    schema = selection_schema({})
+    assert schema["properties"]["claims"]["maxItems"] == 0
+    assert "claims" in schema["required"]
+    for empty in [[], {}]:
+        selected = parse_selection(
+            json.dumps(
+                {
+                    "status": "unsupported",
+                    "reason": "customer_denominator_unavailable",
+                    "claims": empty,
+                }
+            ),
+            {},
+        )
+        assert selected.claims == []
+    with pytest.raises(ValueError):
+        parse_selection(
+            json.dumps(
+                {
+                    "status": "unsupported",
+                    "reason": "customer_denominator_unavailable",
+                    "claims": ["count:E1"],
+                }
+            ),
+            {},
+        )

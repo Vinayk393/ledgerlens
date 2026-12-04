@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from ledgerlens.agent.protocol import PROMPT_VERSION
 from ledgerlens.evaluation.metrics import summarize
-from ledgerlens.export.investigations import REQUEST_FIELDS, RUN_FIELDS
+from ledgerlens.export.investigations import RUN_FIELDS, public_request
 from ledgerlens.export.public import write
 from ledgerlens.ingestion.fetch import ROOT
 
@@ -93,8 +93,7 @@ def main():
         for p in predictions:
             record = {k: v for k, v in p["record"].items() if k in RUN_FIELDS}
             record["model_requests"] = [
-                {k: v for k, v in r.items() if k in REQUEST_FIELDS}
-                for r in record["model_requests"]
+                public_request(r) for r in record["model_requests"]
             ]
             c = cases[p["case_id"]]
             artifact = {**p, "record": record, "case": c, "human_review": None}

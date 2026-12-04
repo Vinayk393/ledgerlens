@@ -4,6 +4,7 @@ set -euo pipefail
 ledgerlens_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ledgerlens_root"
 export UV_CACHE_DIR="$ledgerlens_root/work/uv-cache"
+export npm_config_cache="$ledgerlens_root/work/npm-cache"
 export NEXT_TELEMETRY_DISABLED=1
 if [[ -x work/bootstrap/node-v24.23.0-darwin-arm64/bin/node ]]; then
   export PATH="$ledgerlens_root/work/bootstrap/node-v24.23.0-darwin-arm64/bin:$PATH"

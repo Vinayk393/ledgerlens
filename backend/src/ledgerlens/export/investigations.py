@@ -49,11 +49,20 @@ REQUEST_FIELDS = {
 }
 
 
+def public_request(request):
+    result = {k: copy.deepcopy(v) for k, v in request.items() if k in REQUEST_FIELDS}
+    selected = result.get("selection")
+    if selected and selected.get("action") == "finish":
+        result["selection"] = {"action": "finish", "arguments": {}}
+        if selected.get("arguments"):
+            result["unvalidated_intermediate_prose_discarded"] = True
+    return result
+
+
 def prepare_record(record, scope=None, kind="numeric"):
     result = {k: copy.deepcopy(v) for k, v in record.items() if k in RUN_FIELDS}
     result["model_requests"] = [
-        {k: v for k, v in request.items() if k in REQUEST_FIELDS}
-        for request in result["model_requests"]
+        public_request(request) for request in result["model_requests"]
     ]
     result["validation"] = validate_recording(
         result, ROOT / "data/processed/complaints.parquet", scope, kind
