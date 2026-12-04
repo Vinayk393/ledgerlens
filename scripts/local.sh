@@ -34,7 +34,7 @@ case "$ledgerlens_command" in
     backend/.venv/bin/python -m ledgerlens.ingestion.load
     ;;
   build) npm_local run build --prefix frontend ;;
-  preview) exec backend/.venv/bin/python -m http.server 8765 --directory frontend/out --bind 127.0.0.1 ;;
+  preview) exec backend/.venv/bin/python scripts/static_preview.py ;;
   api) exec backend/.venv/bin/uvicorn ledgerlens.api.app:app --host 127.0.0.1 --port 8000 ;;
   mcp) exec backend/.venv/bin/python -m ledgerlens.mcp.server ;;
   ask) exec backend/.venv/bin/python -m ledgerlens.agent "$@" ;;

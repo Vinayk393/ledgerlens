@@ -105,15 +105,17 @@ def test_deliberate_recording_and_evaluation_artifacts():
     if evaluation.exists():
         data = json.loads(evaluation.read_text())
         for m in data.get("models", []):
-            assert m["full_task_success"] is None
+            if m.get("human_reviewed", 0) < m["expected"]:
+                assert m["full_task_success"] is None
             if m["completed"] < m["expected"]:
                 assert "automatic_checks_pass" not in m
         for case in data.get("cases", []):
             path = OUT.parent / case["artifact"].removeprefix("/")
             result = json.loads(path.read_text())
             no_private_fields(result)
-            assert result["scoring"]["human_evidence_support"] == "unreviewed"
-            assert result["scoring"]["full_task_success"] is None
+            if result.get("human_review") is None:
+                assert result["scoring"]["human_evidence_support"] == "unreviewed"
+                assert result["scoring"]["full_task_success"] is None
 
 
 @pytest.mark.skipif(
@@ -145,3 +147,25 @@ def test_every_exported_source_record_resolves_in_snapshot():
         original["date_received"] = original["date_received"].isoformat()
         assert actual == original
     con.close()
+
+
+def test_unvalidated_finish_prose_never_enters_public_trace():
+    from ledgerlens.export.investigations import public_request
+
+    request = {
+        "phase": "plan",
+        "selection": {
+            "action": "finish",
+            "arguments": {"reason": "SYNTHETIC_UNVALIDATED_INTERMEDIATE_PROSE"},
+        },
+        "response": "SYNTHETIC_PRIVATE_FIELD",
+    }
+    result = public_request(request)
+    assert "SYNTHETIC_" not in json.dumps(result)
+    assert result["selection"] == {"action": "finish", "arguments": {}}
+    assert result["unvalidated_intermediate_prose_discarded"] is True
+    actual = {
+        "phase": "plan",
+        "selection": {"action": "get_complaint", "arguments": {"complaint_id": "1"}},
+    }
+    assert public_request(actual) == actual

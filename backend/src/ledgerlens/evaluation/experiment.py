@@ -337,6 +337,18 @@ async def run(args):
                     json={"model": model, "keep_alive": 0},
                 )
                 response.raise_for_status()
+                # Ollama can acknowledge unloading before the runner leaves /api/ps.
+                for attempt in range(30):
+                    loaded = (await client.get("http://127.0.0.1:11434/api/ps")).json()[
+                        "models"
+                    ]
+                    if not loaded:
+                        break
+                    await asyncio.sleep(1)
+                else:
+                    raise ValueError(
+                        "Model unload did not finish within 30 seconds; checkpoints retained"
+                    )
     atomic_json(
         out / "completion.json",
         {

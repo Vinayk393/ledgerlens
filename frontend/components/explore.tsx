@@ -37,6 +37,20 @@ export default function Explore() {
     [record, setRecord] = useState<Example | null>(null),
     [search, setSearch] = useState(""),
     [page, setPage] = useState(0);
+  useEffect(() => {
+    const legacyPage = () => {
+      const routes: Record<string, string> = {
+        "#investigations": "/investigations/",
+        "#evaluation": "/evaluation/",
+        "#methodology": "/methodology/",
+      };
+      const destination = routes[location.hash];
+      if (destination) location.replace(destination);
+    };
+    legacyPage();
+    window.addEventListener("hashchange", legacyPage);
+    return () => window.removeEventListener("hashchange", legacyPage);
+  }, []);
   const cache = useRef<Record<string, Shard>>({});
   const seq = useRef(0);
   const apply = useCallback(async (f: Filters, idx: Index, push = true) => {

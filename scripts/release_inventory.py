@@ -50,8 +50,8 @@ def main():
     manifest = {
         "publication_status": "unpublished",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "proposed_github": "sk101-art/ledgerlens (not created; visibility requires owner approval)",
-        "proposed_vercel": "ledgerlens project under owner-selected existing account (not created or deployed)",
+        "proposed_github": "Vinayk393/ledgerlens (not created; visibility requires owner approval)",
+        "proposed_vercel": "alpha-bfea/ledgerlens under verified Alpha Hobby scope (not created or deployed)",
         "source_files": source,
         "static_files": static,
         "source_bytes": sum(p["bytes"] for p in source),

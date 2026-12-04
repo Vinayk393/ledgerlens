@@ -2,8 +2,11 @@
 This is a partial software fixture, never the complete research snapshot.
 """
 
-import hashlib, json, os
+import hashlib
+import json
+import os
 from pathlib import Path
+
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -131,3 +131,22 @@ test("Recording downloads contain actual calls and no private model output field
   expect(run.model_final.claims.length).toBeGreaterThan(0);
   expect(index.publication_status).toBe("unpublished");
 });
+
+test("Old placeholder bookmarks open actual working pages", async ({
+  page,
+}) => {
+  for (const [hash, heading] of [
+    ["investigations", "Saved investigations"],
+    ["evaluation", "Evaluation"],
+    ["methodology", "Data and methods"],
+  ]) {
+    await page.goto("/#" + hash);
+    await expect(page).toHaveURL(new RegExp("/" + hash + "/$"));
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true, level: 1 }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("No validated saved model runs are published yet."),
+    ).toHaveCount(0);
+  }
+});

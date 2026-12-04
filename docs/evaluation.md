@@ -25,3 +25,17 @@ The measured system includes deterministic capability gates, Pydantic validation
 Automatic metrics separately report numeric-label correctness, citation integrity, clarification, abstention, invalid native calls/outputs, latency and measured token usage. Semantic evidence support and full-task success remain unreviewed, rather than being inferred from successful JSON validation. Median token counts cover runtime-reported completed requests; failed requests may have unreported in-flight generation. No population confidence interval is asserted for this small, authored, template-overlapping set. The software has tests for pass@3 versus pass^3 on labeled synthetic fixtures; no repeated-sampling measurement is claimed until actual three-sample experiments complete.
 
 Timing caveat: development predictions overlapped with local compilation and browser/software checks. These are observed end-to-end latencies under variable machine contention, not a controlled hardware-performance benchmark. Clarification/abstention counters check requested outcome status; semantic correctness of each explanation remains part of the unreviewed support/task-success labels.
+
+## Manual evidence-support review
+
+The application does not infer human approval from a completed model run or passing software tests. Run `backend/.venv/bin/python -m ledgerlens.evaluation.reviews` after exporting results to prepare `data/evaluation/reviews.template.json`. It contains actual case/model/run IDs and null reviewer, timestamp and judgments. It is not a completed review.
+
+A reviewer can copy this to `data/evaluation/reviews.json`, fill only cases they actually inspected, and leave other entries null. For each inspected case, verify the requested scope and behavior, arithmetic, whether every selected claim is supported by its resolved evidence, whether examples are relevant and nonrepresentative, and whether unsupported conclusions/quotes were avoided. Supply a reviewer identity, timezone-qualified timestamp, task-success decision, evidence-support label, and concise support/failure note. Do not inspect or score private model reasoning.
+
+Reviews are bound to the case-manifest checksum and exact prediction run ID. Stale annotations cannot attach to a new model attempt. Null templates and incomplete annotations count as unreviewed. The exporter shows per-case annotations when supplied and releases aggregate task/evidence-support scores only after all 60 predictions and reviews for that workflow exist. There are currently no completed human reviews; no identities or approvals have been filled by the implementation.
+
+## Historical protocol boundary
+
+The fixed-set 4B/8B comparison records `ledgerlens-native-v20`. The shipped local runtime advances to v21 to include structured tool errors in subsequent model observations; v20 already recorded those errors in execution traces. The exported study is explicitly pinned to v20, including its failures. Its results do not measure the v21 change. A synthetic protocol regression verifies error propagation in v21; it is a software check, not real-model accuracy evidence.
+
+Running the evaluation command from the current checkout creates/resumes a new v21 configuration. It does not overwrite v20 checkpoints. The public exporter deliberately selects `RECORDED_STUDY_VERSION` in `export/evaluations.py`; updating the public comparison is an explicit reviewed change after the replacement study is complete. Individual configuration downloads identify the actual protocol for every displayed workflow.

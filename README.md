@@ -30,7 +30,7 @@ backend/.venv/bin/python -m ledgerlens.ingestion.load
 backend/.venv/bin/python -m ledgerlens.export.public
 npm ci --prefix frontend
 npm run build --prefix frontend
-python3 -m http.server 8765 --directory frontend/out --bind 127.0.0.1
+python3 scripts/static_preview.py
 ```
 
 Open [localhost:8765](http://localhost:8765). Static exploration does not need the backend services after export. Raw downloads and model/runtime files stay ignored. Exact historical recreation needs cached raw bytes matching the manifest; fresh upstream data may produce a new snapshot.
@@ -68,6 +68,8 @@ scripts/local.sh build
 ```
 
 Experiments resume from per-prediction checkpoints. Models run one at a time with fixed, recorded settings. The structured baseline is given explicit user form filters; agents receive only the question. The 60-case set has 20 development and 40 held-out questions. Numeric labels use independent DuckDB queries. Human semantic evidence-support review remains unreviewed and full-task accuracy scores are withheld. See [evaluation protocol](docs/evaluation.md).
+
+Manual evidence-support review is a separate, explicit workflow: generate an unreviewed worksheet with `backend/.venv/bin/python -m ledgerlens.evaluation.reviews`. No human identity, approval or score is auto-filled. See the review rubric in the evaluation documentation. Actual model tags can change; exact reproduction requires matching the recorded model digests, runtime, settings and frozen snapshot checksums.
 
 ## Checks
 

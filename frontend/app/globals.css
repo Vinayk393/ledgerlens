@@ -1429,3 +1429,25 @@ footer p {
   position: static;
   margin: 10px 0;
 }
+
+.case-evidence {
+  margin: 24px 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 24px;
+}
+.case-evidence label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.case-evidence select {
+  font: inherit;
+  min-height: 44px;
+  padding: 9px;
+  border: 1px solid #a5b1be;
+  border-radius: 4px;
+  max-width: 100%;
+  background: #fff;
+  color: var(--text);
+}

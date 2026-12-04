@@ -1,8 +1,10 @@
 import asyncio
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.exc import SQLAlchemyError
 
 from ledgerlens.agent.input_scope import validate_question_scope
 from ledgerlens.agent.runtime import Agent, Settings
@@ -18,6 +20,18 @@ from ledgerlens.tools.schemas import (
 from ledgerlens.tools.service import Tools
 
 app = FastAPI(title="LedgerLens", version="0.1.0")
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_unavailable(request: Request, exc: SQLAlchemyError):
+    # Do not expose driver strings, SQL parameters or connection details.
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "The local research database is unavailable. Start PostgreSQL and confirm the frozen snapshot is imported.",
+            "error": {"type": "database_unavailable"},
+        },
+    )
 
 
 def invoke(name, args):

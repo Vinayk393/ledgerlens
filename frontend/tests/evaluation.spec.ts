@@ -47,8 +47,10 @@ for (const width of [390, 768, 1440]) {
       ).violations,
     ).toEqual([]);
     await page
-      .locator("#case-detail details")
-      .evaluate((e) => e.removeAttribute("open"));
+      .getByText("Claims, supporting evidence and actual execution", {
+        exact: true,
+      })
+      .click();
     await page.evaluate(() => scrollTo(0, 0));
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
@@ -74,7 +76,8 @@ test("Evaluation downloads never manufacture reviewed scores", async ({
   const index = await (await request.get("/data/evaluations.json")).json();
   expect(index.publication_status).toBe("unpublished");
   for (const model of index.models) {
-    expect(model.full_task_success).toBeNull();
+    if ((model.human_reviewed ?? 0) < model.expected)
+      expect(model.full_task_success).toBeNull();
     if (model.completed < 60)
       expect(model.automatic_checks_pass).toBeUndefined();
   }
@@ -84,6 +87,13 @@ test("Evaluation downloads never manufacture reviewed scores", async ({
   );
   const detail = await (await request.get(row.artifact)).json();
   expect(detail.case.expected.count).toBe(2660);
-  expect(detail.scoring.full_task_success).toBeNull();
-  expect(detail.scoring.human_evidence_support).toBe("unreviewed");
+  if (!detail.human_review) {
+    expect(detail.scoring.full_task_success).toBeNull();
+    expect(detail.scoring.human_evidence_support).toBe("unreviewed");
+  } else {
+    expect(detail.human_review.run_id).toBe(detail.record.id);
+    expect(detail.scoring.full_task_success).toBe(
+      detail.human_review.full_task_success,
+    );
+  }
 });

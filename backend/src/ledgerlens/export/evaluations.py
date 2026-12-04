@@ -1,5 +1,6 @@
 """Prepare inspectable local evaluation evidence; no deployment or invented scores."""
 
+import hashlib
 import json
 import statistics
 from collections import Counter
@@ -7,14 +8,18 @@ from datetime import datetime, timezone
 
 from ledgerlens.agent.protocol import PROMPT_VERSION
 from ledgerlens.evaluation.metrics import summarize
+from ledgerlens.evaluation.reviews import load_reviews, review_summary
 from ledgerlens.export.investigations import RUN_FIELDS, public_request
 from ledgerlens.export.public import write
 from ledgerlens.ingestion.fetch import ROOT
+
+RECORDED_STUDY_VERSION = "ledgerlens-native-v20"
 
 
 def main():
     manifest = json.loads((ROOT / "data/evaluation/cases.json").read_text())
     cases = {c["id"]: c for c in manifest["cases"]}
+    reviews = load_reviews(ROOT / "data/evaluation/reviews.json", manifest["sha256"])
     out = ROOT / "frontend/public/data"
     expected_models = ["structured-workflow", "qwen3:4b", "qwen3:8b"]
     selected = {}
@@ -24,7 +29,7 @@ def main():
         if (
             config.get("scoring_version") != "ledgerlens-experiment-v3"
             or config["corpus_sha256"] != manifest["sha256"]
-            or config["prompt_version"] != PROMPT_VERSION
+            or config["prompt_version"] != RECORDED_STUDY_VERSION
             or config["split"] != "all"
             or config["case_ids"]
             or config["repeats"] != 1
@@ -89,6 +94,9 @@ def main():
                 ),
             )
         summary["metrics"] = summarize(predictions, cases)
+        summary.update(review_summary(predictions, reviews))
+        if complete and summary["human_reviewed"] == 60:
+            summary["status"] = "complete_reviewed"
         summaries.append(summary)
         for p in predictions:
             record = {k: v for k, v in p["record"].items() if k in RUN_FIELDS}
@@ -96,7 +104,14 @@ def main():
                 public_request(r) for r in record["model_requests"]
             ]
             c = cases[p["case_id"]]
-            artifact = {**p, "record": record, "case": c, "human_review": None}
+            review = reviews.get((p["model"], c["id"], record["id"]))
+            artifact = {**p, "record": record, "case": c, "human_review": review}
+            if review:
+                artifact["scoring"] = {
+                    **p["scoring"],
+                    "full_task_success": review["full_task_success"],
+                    "human_evidence_support": review["evidence_support"],
+                }
             name = f"{model.replace(':', '-')}-{c['id']}.json"
             write(out / "evaluation/cases" / name, artifact)
             all_cases.append(
@@ -118,21 +133,48 @@ def main():
                 }
             )
     write(out / "evaluation/case-manifest.json", manifest)
+    review_count = sum(m.get("human_reviewed", 0) for m in summaries)
+    review_path = ROOT / "data/evaluation/reviews.json"
     index = {
+        "review_set_sha256": hashlib.sha256(review_path.read_bytes()).hexdigest()
+        if review_path.exists()
+        else None,
         "status": "local_unpublished_experiment",
         "publication_status": "unpublished",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "snapshot_id": manifest["snapshot_id"],
         "case_version": manifest["version"],
         "case_sha256": manifest["sha256"],
-        "review_status": "Human evidence-support labels unreviewed. Full-task accuracy and evidence-support scores withheld.",
-        "metric_definition": "Automatic checks cover expected behavior, intended scope, DuckDB reference numbers, resolvable citations and required claims. They are not human-reviewed full-task success.",
+        "review_status": (
+            f"Manual review annotations: {review_count} recorded predictions. Full-task and evidence-support scores appear only for complete 60-case workflows with complete reviews."
+            if review_count
+            else "Human evidence-support labels unreviewed. Full-task accuracy and evidence-support scores withheld."
+        ),
+        "recorded_prompt_version": RECORDED_STUDY_VERSION,
+        "current_prompt_version": PROMPT_VERSION,
+        "metric_definition": "Recorded study: ledgerlens-native-v20. The local runtime v21 additionally forwards tool failures into model observations; these historical measurements do not evaluate that change. Automatic checks cover expected behavior, intended scope, DuckDB reference numbers, resolvable citations and required claims. They are not human-reviewed full-task success.",
         "sampling": "One fixed-seed sample per case. No pass@3 or pass^3 estimate from single samples.",
-        "baseline_input": "Structured workflow receives explicit user form inputs; agents receive the question. Baseline does not perform natural-language interpretation.",
+        "baseline_input": "Structured workflow receives explicit user form filters and shared capability checks; agents receive the question. The baseline does not extract analysis filters from natural language.",
         "models": summaries,
         "cases": all_cases,
     }
     write(out / "evaluations.json", index)
+    # Remove only obsolete generated exports, never original local predictions.
+    selected_paths = {
+        str((out.parent / c["artifact"].removeprefix("/")).resolve()) for c in all_cases
+    }
+    for obsolete in (out / "evaluation/cases").glob("*.json"):
+        if str(obsolete.resolve()) not in selected_paths:
+            obsolete.unlink()
+    selected_configs = {
+        m["configuration"].rsplit("/", 1)[-1]
+        for m in summaries
+        if m.get("configuration")
+    }
+    for obsolete in (out / "evaluation").glob("*-configuration.json"):
+        if obsolete.name not in selected_configs:
+            obsolete.unlink()
+
     print(
         json.dumps({"models": summaries, "case_predictions": len(all_cases)}, indent=2)
     )

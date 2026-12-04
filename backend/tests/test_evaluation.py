@@ -128,3 +128,30 @@ def test_ci_fixture_cannot_overwrite_research_snapshot(tmp_path):
     )
     assert result.returncode != 0 and "Refusing to overwrite" in result.stderr
     assert (out / "complaints.parquet").read_bytes() == b"PROTECTED_SENTINEL"
+
+
+def test_manual_review_never_implies_approval_from_a_template(tmp_path):
+    from ledgerlens.evaluation.reviews import ManualReview, load_reviews, review_summary
+
+    entry = ManualReview(case_id="TEST_ONLY", model="qwen3:4b", run_id="SYNTHETIC_RUN")
+    path = tmp_path / "reviews.json"
+    path.write_text(
+        json.dumps({"corpus_sha256": "TEST_ONLY", "reviews": [entry.model_dump()]})
+    )
+    assert load_reviews(path, "TEST_ONLY") == {}
+    with pytest.raises(ValueError, match="another case manifest"):
+        load_reviews(path, "OTHER_TEST_ONLY")
+    prediction = {
+        "case_id": "TEST_ONLY",
+        "model": "qwen3:4b",
+        "record": {"id": "ACTUAL_OTHER_TEST_RUN"},
+    }
+    # A clearly synthetic annotation cannot attach to another run or score a partial set.
+    reviews = {
+        ("qwen3:4b", "TEST_ONLY", "SYNTHETIC_RUN"): {
+            "full_task_success": True,
+            "evidence_support": "supported",
+        }
+    }
+    assert review_summary([prediction], reviews)["full_task_success"] is None
+    assert review_summary([prediction], reviews)["human_reviewed"] == 0

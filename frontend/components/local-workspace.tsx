@@ -45,7 +45,11 @@ export default function LocalWorkspace() {
         signal: controller.signal,
       });
       if (!response.ok) {
-        const body = await response.json();
+        const body = await response
+          .json()
+          .catch(() => ({
+            detail: `Local investigation request failed (HTTP ${response.status}). Check that the local services are running.`,
+          }));
         throw Error(
           typeof body.detail === "string"
             ? body.detail

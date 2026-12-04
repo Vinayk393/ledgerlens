@@ -2,13 +2,20 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import SiteHeader from "./site-header";
 import Chart from "./chart";
+import { EvidenceView } from "./investigations";
 import type { SavedRun } from "@/lib/investigations";
 type Model = {
   model: string;
   completed: number;
   expected: number;
   status: string;
-  full_task_success: null;
+  full_task_success: { passed: number; total: number } | null;
+  human_reviewed?: number;
+  evidence_support?: {
+    supported: number;
+    assessed: number;
+    not_applicable: number;
+  } | null;
   automatic_checks_pass?: number;
   median_latency_ms?: number;
   median_tokens?: number;
@@ -61,13 +68,45 @@ type Detail = {
     checks: Record<string, boolean>;
     notes: string[];
     human_evidence_support: string;
-    full_task_success: null;
+    full_task_success: boolean | null;
   };
+  human_review?: {
+    reviewer: string;
+    reviewed_at: string;
+    full_task_success: boolean;
+    evidence_support: string;
+    notes: string;
+  } | null;
 };
 const name = (s: string) =>
   s === "structured-workflow"
     ? "Structured filter-and-report"
     : s.replace("qwen3:", "Qwen3 ").replace("b", "B");
+function scatterSeries(models: Model[], reviewed = false) {
+  return models.flatMap((m) => {
+    const value = reviewed
+      ? m.full_task_success?.passed
+      : m.automatic_checks_pass;
+    if (typeof value !== "number" || typeof m.median_latency_ms !== "number")
+      return [];
+    const i = ["structured-workflow", "qwen3:4b", "qwen3:8b"].indexOf(m.model);
+    return [
+      {
+        name: name(m.model),
+        type: "scatter",
+        symbol: ["circle", "rect", "diamond"][i],
+        symbolSize: 12,
+        itemStyle: { color: ["#526171", "#172B40", "#5B7B9A"][i] },
+        data: [
+          {
+            name: name(m.model),
+            value: [Number((m.median_latency_ms / 1000).toFixed(2)), value],
+          },
+        ],
+      },
+    ];
+  });
+}
 export default function Evaluation() {
   const [data, setData] = useState<Index | null>(null),
     [error, setError] = useState(""),
@@ -75,7 +114,8 @@ export default function Evaluation() {
     [model, setModel] = useState("all"),
     [detail, setDetail] = useState<Detail | null>(null),
     [busy, setBusy] = useState(false),
-    [selected, setSelected] = useState("");
+    [selected, setSelected] = useState(""),
+    [evidence, setEvidence] = useState<string | null>(null);
   const requestId = useRef(0);
   useEffect(() => {
     if (detail) {
@@ -108,8 +148,7 @@ export default function Evaluation() {
       ) ?? [],
     [data, query, model],
   );
-  const complete =
-    data?.models.filter((m) => m.status === "complete_unreviewed") ?? [];
+  const complete = data?.models.filter((m) => m.completed === m.expected) ?? [];
   const byType = useMemo(() => {
     if (!data) return [];
     return [...new Set(data.cases.map((c) => c.kind))].map((kind) => ({
@@ -122,7 +161,7 @@ export default function Evaluation() {
           model: m.model,
           total: cases.length,
           pass: cases.filter((c) => c.automatic_checks_pass).length,
-          complete: m.status === "complete_unreviewed",
+          complete: m.completed === m.expected,
         };
       }),
     }));
@@ -132,12 +171,16 @@ export default function Evaluation() {
     setSelected(row.case_id + " " + row.model);
     setBusy(true);
     setDetail(null);
+    setEvidence(null);
     setError("");
     try {
       const r = await fetch(row.artifact);
       if (!r.ok) throw Error("Case evidence could not be loaded.");
       const loaded = await r.json();
-      if (current === requestId.current) setDetail(loaded);
+      if (current === requestId.current) {
+        setDetail(loaded);
+        setEvidence(Object.keys(loaded.record.evidence)[0] ?? null);
+      }
     } catch (e) {
       if (current === requestId.current)
         setError(e instanceof Error ? e.message : "Unable to load case.");
@@ -177,24 +220,19 @@ export default function Evaluation() {
         axisLabel: { fontSize: 14 },
         splitLine: { lineStyle: { color: "#DFE5EB" } },
       },
-      series: complete.map((m, i) => ({
-        name: name(m.model),
-        type: "scatter",
-        symbol: ["circle", "rect", "diamond"][i],
-        symbolSize: 12,
-        itemStyle: { color: ["#526171", "#172B40", "#5B7B9A"][i] },
-        data: [
-          {
-            name: name(m.model),
-            value: [
-              Number(((m.median_latency_ms ?? 0) / 1000).toFixed(2)),
-              m.automatic_checks_pass,
-            ],
-          },
-        ],
-      })),
+      series: scatterSeries(complete),
     }),
     [data],
+  );
+  const reviewedPlot = useMemo(
+    () => ({
+      ...plot,
+      series: scatterSeries(
+        data?.models.filter((m) => m.completed === m.expected) ?? [],
+        true,
+      ),
+    }),
+    [plot, data],
   );
   return (
     <>
@@ -234,7 +272,7 @@ export default function Evaluation() {
                 className="table-scroll"
                 tabIndex={0}
                 role="region"
-                aria-label="Scrollable evaluation table"
+                aria-label="Workflow comparison table"
               >
                 <table>
                   <caption>
@@ -248,8 +286,9 @@ export default function Evaluation() {
                       <th>Automatic checks</th>
                       <th>Median latency</th>
                       <th>Median tokens</th>
-                      <th>Invalid calls / outputs</th>
+                      <th>Repair / tool errors</th>
                       <th>Full-task success</th>
+                      <th>Evidence support</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -260,7 +299,7 @@ export default function Evaluation() {
                           {m.completed} / {m.expected}
                         </td>
                         <td>
-                          {m.status === "complete_unreviewed"
+                          {m.completed === m.expected
                             ? `${m.automatic_checks_pass} / 60`
                             : m.completed
                               ? "Incomplete — withheld"
@@ -273,7 +312,18 @@ export default function Evaluation() {
                         </td>
                         <td>{m.median_tokens ?? "—"}</td>
                         <td>{m.invalid_calls ?? "—"}</td>
-                        <td>Awaiting human review</td>
+                        <td>
+                          {m.full_task_success
+                            ? `${m.full_task_success.passed} / ${m.full_task_success.total}`
+                            : `Awaiting human review (${m.human_reviewed ?? 0} / 60 reviewed)`}
+                        </td>
+                        <td>
+                          {m.evidence_support
+                            ? m.evidence_support.assessed
+                              ? `${m.evidence_support.supported} / ${m.evidence_support.assessed} assessed; ${m.evidence_support.not_applicable} not applicable`
+                              : "Not applicable to reviewed cases"
+                            : "Awaiting human review"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -295,6 +345,22 @@ export default function Evaluation() {
                 <Chart
                   label="Median measured latency versus cases passing automatic checks; values also in workflow comparison table."
                   option={plot}
+                  height={300}
+                />
+              </section>
+            )}
+            {reviewedPlot.series.length > 0 && (
+              <section className="analysis-section">
+                <h2>Latency and reviewed task success</h2>
+                <p className="muted">
+                  Complete manual reviews only. The vertical axis counts cases
+                  passing the full-task rubric out of 60; the comparison table
+                  supplies equivalent values and individual cases identify each
+                  reviewer.
+                </p>
+                <Chart
+                  label="Median observed latency versus manually reviewed full-task success; equivalent values appear in the comparison table."
+                  option={reviewedPlot}
                   height={300}
                 />
               </section>
@@ -355,7 +421,8 @@ export default function Evaluation() {
                 Fixed authored cases and one hardware/runtime configuration.
                 Single samples do not establish sampling stability or population
                 accuracy. Question templates overlap across splits. Full-task
-                success and semantic evidence support remain unreviewed.
+                success and semantic evidence support require separate manual
+                review; coverage is reported above.
               </p>
             </section>
             <section className="analysis-section">
@@ -364,7 +431,7 @@ export default function Evaluation() {
                 className="table-scroll"
                 tabIndex={0}
                 role="region"
-                aria-label="Scrollable evaluation table"
+                aria-label="Task-type checks table"
               >
                 <table>
                   <caption>
@@ -533,6 +600,31 @@ export default function Evaluation() {
                         detail.record.error?.message ??
                         "No validated answer."}
                     </p>
+                    {detail.record.final?.claims && (
+                      <ol className="claim-list">
+                        {detail.record.final.claims.map((claim, i) => (
+                          <li key={i}>
+                            <p>{claim.text}</p>
+                            <div className="claim-evidence">
+                              {claim.evidence_ids.map((ref) => (
+                                <button
+                                  key={ref}
+                                  onClick={() => {
+                                    setEvidence(ref);
+                                    document
+                                      .getElementById("case-evidence")
+                                      ?.scrollIntoView({ block: "nearest" });
+                                  }}
+                                  aria-label={`Inspect case evidence ${ref} for claim ${i + 1}`}
+                                >
+                                  {ref}
+                                </button>
+                              ))}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                     <h3>Scoring</h3>
                     <ul>
                       {Object.entries(detail.scoring.checks).map(([k, v]) => (
@@ -542,13 +634,40 @@ export default function Evaluation() {
                       ))}
                     </ul>
                     <p className="notice">
-                      Human evidence support:{" "}
-                      {detail.scoring.human_evidence_support}. Full-task success
-                      is withheld.
+                      {detail.human_review
+                        ? `Manual review by ${detail.human_review.reviewer}, ${detail.human_review.reviewed_at}: evidence ${detail.human_review.evidence_support}; task ${detail.human_review.full_task_success ? "pass" : "fail"}. ${detail.human_review.notes}`
+                        : "Human evidence support: unreviewed. Full-task success is withheld."}
                     </p>
                     {detail.scoring.notes.map((n, i) => (
                       <p key={i}>{n}</p>
                     ))}
+                    {Object.keys(detail.record.evidence).length > 0 && (
+                      <section id="case-evidence" className="case-evidence">
+                        <h3>Inspect supporting evidence</h3>
+                        <label>
+                          Calculation or source record
+                          <select
+                            aria-label="Calculation or source record"
+                            value={evidence ?? ""}
+                            onChange={(e) => setEvidence(e.target.value)}
+                          >
+                            {Object.entries(detail.record.evidence).map(
+                              ([id, item]) => (
+                                <option key={id} value={id}>
+                                  {id} · {item.tool.replaceAll("_", " ")}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </label>
+                        {evidence && detail.record.evidence[evidence] && (
+                          <EvidenceView
+                            id={evidence}
+                            item={detail.record.evidence[evidence]}
+                          />
+                        )}
+                      </section>
+                    )}
                     <details>
                       <summary>
                         Claims, supporting evidence and actual execution

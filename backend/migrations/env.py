@@ -1,4 +1,5 @@
 from alembic import context
+
 from ledgerlens.repository.db import engine
 from ledgerlens.repository.models import Base
 

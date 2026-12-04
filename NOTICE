@@ -10,3 +10,7 @@ Qwen3 model weights are not included in this repository. Models are obtained
 separately through local Ollama. Actual model digests and runtime settings are
 recorded with investigations. Dependency licenses remain with their respective
 projects; self-hosted fonts are supplied by their installed font packages.
+
+Self-hosted font license notices are included at:
+frontend/public/licenses/geist.txt
+frontend/public/licenses/source-serif-4.txt
