@@ -69,6 +69,8 @@ scripts/local.sh build
 
 Experiments resume from per-prediction checkpoints. Models run one at a time with fixed, recorded settings. The structured baseline is given explicit user form filters; agents receive only the question. The 60-case set has 20 development and 40 held-out questions. Numeric labels use independent DuckDB queries. Human semantic evidence-support review remains unreviewed and full-task accuracy scores are withheld. See [evaluation protocol](docs/evaluation.md).
 
+If a local Ollama service stops during the 8B study, reopen it and follow [the checkpoint recovery steps](docs/resume-evaluation.md). Failed connection attempts are not treated as model predictions.
+
 Manual evidence-support review is a separate, explicit workflow: generate an unreviewed worksheet with `backend/.venv/bin/python -m ledgerlens.evaluation.reviews`. No human identity, approval or score is auto-filled. See the review rubric in the evaluation documentation. Actual model tags can change; exact reproduction requires matching the recorded model digests, runtime, settings and frozen snapshot checksums.
 
 ## Checks
