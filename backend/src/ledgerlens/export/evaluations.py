@@ -13,7 +13,11 @@ from ledgerlens.export.investigations import RUN_FIELDS, public_request
 from ledgerlens.export.public import write
 from ledgerlens.ingestion.fetch import ROOT
 
-RECORDED_STUDY_VERSION = "ledgerlens-native-v20"
+RECORDED_STUDIES = {
+    "structured-workflow": "ledgerlens-native-v20",
+    "qwen3:4b": "ledgerlens-native-v20",
+    "qwen3:8b": "ledgerlens-native-v21",
+}
 
 
 def main():
@@ -21,7 +25,7 @@ def main():
     cases = {c["id"]: c for c in manifest["cases"]}
     reviews = load_reviews(ROOT / "data/evaluation/reviews.json", manifest["sha256"])
     out = ROOT / "frontend/public/data"
-    expected_models = ["structured-workflow", "qwen3:4b", "qwen3:8b"]
+    expected_models = list(RECORDED_STUDIES)
     selected = {}
     experiments = ROOT / "data/evaluation/experiments"
     for folder in sorted(experiments.iterdir(), key=lambda p: p.stat().st_mtime):
@@ -29,13 +33,15 @@ def main():
         if (
             config.get("scoring_version") != "ledgerlens-experiment-v3"
             or config["corpus_sha256"] != manifest["sha256"]
-            or config["prompt_version"] != RECORDED_STUDY_VERSION
+            or config["prompt_version"] not in RECORDED_STUDIES.values()
             or config["split"] != "all"
             or config["case_ids"]
             or config["repeats"] != 1
         ):
             continue
         for model in config["models"]:
+            if RECORDED_STUDIES.get(model) != config["prompt_version"]:
+                continue
             predictions = []
             for path in sorted(folder.glob(model.replace(":", "-") + "-*.json")):
                 prediction = json.loads(path.read_text())
@@ -62,6 +68,7 @@ def main():
         complete = len({p["case_id"] for p in predictions}) == 60
         summary = {
             "model": model,
+            "prompt_version": config["prompt_version"],
             "completed": len(predictions),
             "expected": 60,
             "status": "complete_unreviewed" if complete else "incomplete",
@@ -139,8 +146,8 @@ def main():
         "review_set_sha256": hashlib.sha256(review_path.read_bytes()).hexdigest()
         if review_path.exists()
         else None,
-        "status": "local_unpublished_experiment",
-        "publication_status": "unpublished",
+        "status": "recorded_public_export",
+        "publication_status": "published",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "snapshot_id": manifest["snapshot_id"],
         "case_version": manifest["version"],
@@ -150,9 +157,9 @@ def main():
             if review_count
             else "Human evidence-support labels unreviewed. Full-task accuracy and evidence-support scores withheld."
         ),
-        "recorded_prompt_version": RECORDED_STUDY_VERSION,
+        "recorded_prompt_versions": RECORDED_STUDIES,
         "current_prompt_version": PROMPT_VERSION,
-        "metric_definition": "Recorded study: ledgerlens-native-v20. The local runtime v21 additionally forwards tool failures into model observations; these historical measurements do not evaluate that change. Automatic checks cover expected behavior, intended scope, DuckDB reference numbers, resolvable citations and required claims. They are not human-reviewed full-task success.",
+        "metric_definition": "The structured baseline and Qwen3 4B use prompt v20; Qwen3 8B uses v21, which forwards tool failures into model observations. The recorded 4B runtime is Ollama 0.30.10 and the 8B runtime is 0.40.21. Their automatic-check counts are descriptive, not a controlled model-size comparison. Checks cover expected behavior, intended scope, DuckDB reference numbers, resolvable citations and required claims. They are not human-reviewed full-task success.",
         "sampling": "One fixed-seed sample per case. No pass@3 or pass^3 estimate from single samples.",
         "baseline_input": "Structured workflow receives explicit user form filters and shared capability checks; agents receive the question. The baseline does not extract analysis filters from natural language.",
         "models": summaries,

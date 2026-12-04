@@ -129,7 +129,7 @@ test("Recording downloads contain actual calls and no private model output field
     expect(entry).not.toHaveProperty("response");
   }
   expect(run.model_final.claims.length).toBeGreaterThan(0);
-  expect(index.publication_status).toBe("unpublished");
+  expect(index.publication_status).toBe("published");
 });
 
 test("Old placeholder bookmarks open actual working pages", async ({

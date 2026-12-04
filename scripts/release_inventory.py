@@ -3,7 +3,7 @@
 import hashlib
 import json
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,10 +48,10 @@ def main():
     ):
         raise ValueError("A forbidden local runtime path entered the release inventory")
     manifest = {
-        "publication_status": "unpublished",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "proposed_github": "Vinayk393/ledgerlens (not created; visibility requires owner approval)",
-        "proposed_vercel": "alpha-bfea/ledgerlens under verified Alpha Hobby scope (not created or deployed)",
+        "publication_status": "public_github_public_static",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "github": "https://github.com/Vinayk393/ledgerlens",
+        "vercel": "https://ledgerlens-umber.vercel.app (Production)",
         "source_files": source,
         "static_files": static,
         "source_bytes": sum(p["bytes"] for p in source),

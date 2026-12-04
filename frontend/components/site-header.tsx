@@ -30,6 +30,9 @@ export default function SiteHeader({
               </a>
             ))}
           </nav>
+          <a className="github-link" href="https://github.com/Vinayk393/ledgerlens">
+            GitHub
+          </a>
         </div>
       </header>
     </>

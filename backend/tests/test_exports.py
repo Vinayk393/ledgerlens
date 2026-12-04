@@ -86,7 +86,7 @@ def test_deliberate_recording_and_evaluation_artifacts():
     if not index_path.exists():
         pytest.skip("No prepared recordings")
     index = json.loads(index_path.read_text())
-    assert index["publication_status"] == "unpublished"
+    assert index["publication_status"] == "published"
     ids = {r["id"] for r in index["runs"]}
     assert {p.stem for p in (OUT / "investigations").glob("*.json")} == ids
 

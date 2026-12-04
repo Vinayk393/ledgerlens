@@ -6,6 +6,7 @@ import { EvidenceView } from "./investigations";
 import type { SavedRun } from "@/lib/investigations";
 type Model = {
   model: string;
+  prompt_version?: string;
   completed: number;
   expected: number;
   status: string;
@@ -282,6 +283,7 @@ export default function Evaluation() {
                   <thead>
                     <tr>
                       <th>Workflow</th>
+                      <th>Prompt</th>
                       <th>Predictions</th>
                       <th>Automatic checks</th>
                       <th>Median latency</th>
@@ -295,6 +297,7 @@ export default function Evaluation() {
                     {data.models.map((m) => (
                       <tr key={m.model}>
                         <th scope="row">{name(m.model)}</th>
+                        <td>{m.prompt_version ?? "—"}</td>
                         <td>
                           {m.completed} / {m.expected}
                         </td>
@@ -418,7 +421,8 @@ export default function Evaluation() {
                 </table>
               </div>
               <p className="muted">
-                Fixed authored cases and one hardware/runtime configuration.
+                Fixed authored cases on one local machine; prompt and runtime
+                versions are recorded per workflow and case.
                 Single samples do not establish sampling stability or population
                 accuracy. Question templates overlap across splits. Full-task
                 success and semantic evidence support require separate manual
@@ -713,7 +717,7 @@ export default function Evaluation() {
                   ))}
               </ul>
               <p className="muted">
-                Snapshot: {data.snapshot_id}. These are local unpublished
+                Snapshot: {data.snapshot_id}. These are published recorded
                 artifacts. Engineering-reviewed case specifications are distinct
                 from outstanding human evidence-support review. Synthetic
                 material appears only in explicitly labeled adversarial and

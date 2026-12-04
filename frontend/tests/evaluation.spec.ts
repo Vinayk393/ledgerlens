@@ -74,7 +74,7 @@ test("Evaluation downloads never manufacture reviewed scores", async ({
   request,
 }) => {
   const index = await (await request.get("/data/evaluations.json")).json();
-  expect(index.publication_status).toBe("unpublished");
+  expect(index.publication_status).toBe("published");
   for (const model of index.models) {
     if ((model.human_reviewed ?? 0) < model.expected)
       expect(model.full_task_success).toBeNull();

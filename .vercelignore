@@ -1,7 +1,8 @@
 .git/
 .github/
+.ruff_cache/
 backend/
-data/
+/data/
 work/
 outputs/
 docs/

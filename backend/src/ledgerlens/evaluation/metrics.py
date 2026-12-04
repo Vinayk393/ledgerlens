@@ -84,7 +84,7 @@ def summarize(predictions, cases, repeats=1):
         ),
         "evidence_support": None,
         "full_task_success": None,
-        "uncertainty": "Fixed authored cases, one hardware/runtime configuration. Single samples do not estimate sampling stability or population accuracy. Templates overlap across splits. Semantic support has no human review.",
+        "uncertainty": "Fixed authored cases on one local machine; prompt and runtime versions are recorded per workflow and case. Single samples do not estimate sampling stability or population accuracy. Templates overlap across splits. Semantic support has no human review.",
     }
     if repeats == 3:
         result["automatic_pass_at_3"] = fraction(

@@ -3,7 +3,7 @@
 import argparse
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ledgerlens.agent.runtime import Agent, Settings, atomic_json
@@ -128,7 +128,7 @@ async def main():
         json.loads(path.read_text())
         if path.exists()
         else {
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "purpose": "Development recordings, not held-out evaluation",
             "attempts": [],
         }

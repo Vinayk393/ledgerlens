@@ -126,7 +126,7 @@ def main():
         )
     index = {
         "status": "recorded_local_draft",
-        "publication_status": "unpublished",
+        "publication_status": "published",
         "reason": "Actual development model runs. Reference-checked where indicated; not human-reviewed and not a held-out evaluation.",
         "snapshot_id": summaries
         and json.loads((ROOT / "data/processed/manifest.json").read_text())[

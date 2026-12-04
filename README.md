@@ -10,11 +10,11 @@ LedgerLens is an evidence-first research workspace for students, researchers, jo
 - Implemented shared, typed analytical tools across FastAPI, a local Ollama agent, and a stdio MCP server; cross-checked PostgreSQL results against independent DuckDB queries over Parquet.
 - Delivered a static Next.js exploration site with shareable filters, accessible charts and evidence views, recorded model investigations, and inspectable evaluation artifacts that run without a hosted database or model service.
 
-Model evaluation results and hosted release links should be added to a resume only after the final study and deployment are verified.
+Model evaluation results should be added to a resume only after the final study and its review status are verified.
 
 ![Explore screenshot](outputs/explore-revised-1440.png)
 
-**Local development only. Source, data and production have not been published.** The static frontend contains real aggregates, bounded record examples and prepared saved-run artifacts. Local free-text investigations use PostgreSQL and Ollama. No paid services, remote database or cloud model account is required.
+**Public static site:** [LedgerLens on Vercel](https://ledgerlens-umber.vercel.app). **Source:** [Vinayk393/ledgerlens](https://github.com/Vinayk393/ledgerlens). The static frontend contains real aggregates, bounded record examples and actual saved-run artifacts. Local free-text investigations use PostgreSQL and Ollama. No paid services, remote database or cloud model account is required. The 8B evaluation remains explicitly incomplete while its checkpointed study finishes.
 
 CFPB removed narratives in September 2026. This snapshot has no narrative text; source records preserve classifications and response fields. No quotes have been fabricated.
 
@@ -65,7 +65,7 @@ backend/.venv/bin/python -m ledgerlens.export.investigations
 
 Run one model at a time. Generation is bounded; failures are saved rather than replaced with invented answers. See [agent runtime](docs/agent-runtime.md) for settings, provenance, protocol, known limits and reproduction. Reference-checked recordings still require human semantic review and are not model-accuracy scores.
 
-## Reproduce evaluations
+## Run a new evaluation
 
 ```sh
 ollama pull qwen3:8b
@@ -75,9 +75,9 @@ backend/.venv/bin/python -m ledgerlens.export.evaluations
 scripts/local.sh build
 ```
 
-Experiments resume from per-prediction checkpoints. Models run one at a time with fixed, recorded settings. The structured baseline is given explicit user form filters; agents receive only the question. The 60-case set has 20 development and 40 held-out questions. Numeric labels use independent DuckDB queries. Human semantic evidence-support review remains unreviewed and full-task accuracy scores are withheld. See [evaluation protocol](docs/evaluation.md).
+Experiments resume from per-prediction checkpoints. Models run one at a time with fixed, recorded settings. The structured baseline is given explicit user form filters; agents receive only the question. The 60-case set has 20 development and 40 held-out questions. Numeric labels use independent DuckDB queries. Human semantic evidence-support review remains unreviewed and full-task accuracy scores are withheld. The published baseline and 4B runs used historical prompt v20; the published 8B run uses v21. The command above starts a new v21 experiment and does not overwrite historical checkpoints. Download each published workflow configuration and see the [evaluation protocol](docs/evaluation.md) for provenance and comparability limits.
 
-If a local Ollama service stops during the 8B study, reopen it and follow [the checkpoint recovery steps](docs/resume-evaluation.md). Failed connection attempts are not treated as model predictions.
+If a local Ollama service stops during a study, reopen it and rerun the same configuration to continue its checkpoints. The [historical v20 recovery notes](docs/resume-evaluation.md) document an optional older study; failed connection attempts are not treated as model predictions.
 
 Manual evidence-support review is a separate, explicit workflow: generate an unreviewed worksheet with `backend/.venv/bin/python -m ledgerlens.evaluation.reviews`. No human identity, approval or score is auto-filled. See the review rubric in the evaluation documentation. Actual model tags can change; exact reproduction requires matching the recorded model digests, runtime, settings and frozen snapshot checksums.
 
@@ -108,4 +108,4 @@ California complaints increased from 2,660 in Q2 2025 to 3,411 in Q3: +751 (+28.
 
 [Architecture](docs/architecture.md) · [Evaluation protocol/status](docs/evaluation.md) · [Implementation plan and evidence](PLAN.md)
 
-Vercel static configuration is prepared. No GitHub push, hosted preview or production release has occurred. Before making source/data public or deploying production, review the exact release contents and destination with the owner. See [release preparation](docs/release.md) for exact publication boundaries and remaining review/approval requirements.
+The static Vercel deployment was verified against the local JSON exports. The first deployment had to target Production under Vercel's project rule, and the owner explicitly approved that destination. See [release preparation](docs/release.md) for the exact publication boundary, current deployment and remaining checks.
