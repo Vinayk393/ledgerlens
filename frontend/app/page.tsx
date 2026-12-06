@@ -1,4 +1,4 @@
-import Explore from "@/components/explore";
+import Cover from "@/components/cover";
 export default function Home() {
-  return <Explore />;
+  return <Cover />;
 }

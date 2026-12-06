@@ -78,7 +78,7 @@ test("Public static origin explains local requirements without contacting the AP
   });
   await page.goto("/local/", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("heading", { name: "Open the local application" }),
+    page.getByRole("heading", { name: "Run LedgerLens locally" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Ask local model" }),

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import SiteHeader from "./site-header";
 import { EvidenceView } from "./investigations";
+import { RunLocallyCard } from "./investigations";
 import type { SavedRun } from "@/lib/investigations";
 export default function LocalWorkspace() {
   const [enabled, setEnabled] = useState(false),
@@ -100,19 +101,8 @@ export default function LocalWorkspace() {
         </div>
         {!enabled ? (
           <section className="analysis-section">
-            <h2>Open the local application</h2>
-            <p>
-              Start <code>scripts/local.sh api</code> from the repository, then
-              open{" "}
-              <a href="http://127.0.0.1:8000/local/">
-                the local question workspace
-              </a>
-              . It requires the imported PostgreSQL snapshot and Ollama. This
-              static page does not run a remote model.
-            </p>
-            <p>
-              <a href="/investigations/">Browse actual saved investigations</a>
-            </p>
+            <RunLocallyCard />
+            <p><a href="/investigations/">Browse actual saved investigations</a></p>
           </section>
         ) : (
           <>

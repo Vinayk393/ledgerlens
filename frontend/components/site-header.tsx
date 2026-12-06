@@ -1,5 +1,5 @@
 const links = [
-  ["explore", "Explore", "/"],
+  ["explore", "Explore", "/explore/"],
   ["investigations", "Investigations", "/investigations/"],
   ["evaluation", "Evaluation", "/evaluation/"],
   ["methodology", "Methodology", "/methodology/"],
@@ -7,7 +7,7 @@ const links = [
 export default function SiteHeader({
   active,
 }: {
-  active: (typeof links)[number][0];
+  active: (typeof links)[number][0] | "home";
 }) {
   return (
     <>
@@ -16,7 +16,7 @@ export default function SiteHeader({
       </a>
       <header>
         <div className="header-inner">
-          <a className="brand" href="/" aria-label="LedgerLens Explore">
+          <a className="brand" href="/" aria-label="LedgerLens home">
             LedgerLens
           </a>
           <nav aria-label="Main navigation">

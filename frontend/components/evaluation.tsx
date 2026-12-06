@@ -113,6 +113,9 @@ export default function Evaluation() {
     [error, setError] = useState(""),
     [query, setQuery] = useState(""),
     [model, setModel] = useState("all"),
+    [outcomeFilter, setOutcomeFilter] = useState("all"),
+    [taskFilter, setTaskFilter] = useState("all"),
+    [page, setPage] = useState(1),
     [detail, setDetail] = useState<Detail | null>(null),
     [busy, setBusy] = useState(false),
     [selected, setSelected] = useState(""),
@@ -143,12 +146,17 @@ export default function Evaluation() {
       data?.cases.filter(
         (c) =>
           (model === "all" || c.model === model) &&
+          (outcomeFilter === "all" || (outcomeFilter === "passed" ? c.automatic_checks_pass : !c.automatic_checks_pass)) &&
+          (taskFilter === "all" || c.kind === taskFilter) &&
           `${c.case_id} ${c.question} ${c.kind} ${c.split}`
             .toLowerCase()
             .includes(query.toLowerCase()),
       ) ?? [],
-    [data, query, model],
+    [data, query, model, outcomeFilter, taskFilter],
   );
+  const pagedRows = rows.slice((page - 1) * 25, page * 25);
+  const pageCount = Math.max(1, Math.ceil(rows.length / 25));
+  const taskTypes = [...new Set(data?.cases.map((c) => c.kind) ?? [])];
   const complete = data?.models.filter((m) => m.completed === m.expected) ?? [];
   const byType = useMemo(() => {
     if (!data) return [];
@@ -191,9 +199,12 @@ export default function Evaluation() {
   }
   const plot = useMemo(
     () => ({
-      grid: { left: 50, right: 25, top: 65, bottom: 55 },
+      grid: { left: 50, right: 25, top: 92, bottom: 55 },
       legend: {
-        top: 0,
+        top: 4,
+        left: "center",
+        width: "88%",
+        itemGap: 22,
         selectedMode: false,
         textStyle: { fontSize: 14, color: "#526171" },
       },
@@ -266,6 +277,10 @@ export default function Evaluation() {
               </time>
               . These artifacts do not stream live model activity.
             </p>
+            <aside className="eval-status" aria-label="Evaluation scope">
+              <strong>Automation is measured; semantic review is not claimed.</strong>
+              <span>All 180 predictions have automatic checks. Human full-task success and evidence support are withheld because zero cases have completed manual review.</span>
+            </aside>
             <section className="analysis-section">
               <h2>Workflow comparison</h2>
               <p>{data.baseline_input}</p>
@@ -289,8 +304,7 @@ export default function Evaluation() {
                       <th>Median latency</th>
                       <th>Median tokens</th>
                       <th>Repair / tool errors</th>
-                      <th>Full-task success</th>
-                      <th>Evidence support</th>
+                      <th>Manual review</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -316,16 +330,9 @@ export default function Evaluation() {
                         <td>{m.median_tokens ?? "—"}</td>
                         <td>{m.invalid_calls ?? "—"}</td>
                         <td>
-                          {m.full_task_success
-                            ? `${m.full_task_success.passed} / ${m.full_task_success.total}`
-                            : `Awaiting human review (${m.human_reviewed ?? 0} / 60 reviewed)`}
-                        </td>
-                        <td>
-                          {m.evidence_support
-                            ? m.evidence_support.assessed
-                              ? `${m.evidence_support.supported} / ${m.evidence_support.assessed} assessed; ${m.evidence_support.not_applicable} not applicable`
-                              : "Not applicable to reviewed cases"
-                            : "Awaiting human review"}
+                          {m.full_task_success || m.evidence_support
+                            ? "See recorded review fields"
+                            : "Not yet reviewed"}
                         </td>
                       </tr>
                     ))}
@@ -333,6 +340,13 @@ export default function Evaluation() {
                 </table>
               </div>
               <p className="notice">{data.metric_definition}</p>
+            </section>
+            <section className="analysis-section">
+              <h2>Engineering findings</h2>
+              <div className="finding-grid">
+                <article><span className="mono-pill">synthetic tool failure</span><strong>0 / 2</strong><p>Both Qwen3 workflows failed the two tool-failure fixtures after validation-budget exhaustion. These failures are retained and inspectable below.</p></article>
+                <article><span className="mono-pill">protocol provenance</span><strong>v20 ≠ v21</strong><p>4B uses prompt v20 / Ollama 0.30.10; 8B uses v21 / Ollama 0.40.21. The displayed counts are descriptive, not a controlled size comparison.</p></article>
+              </div>
             </section>
             {complete.length > 0 && (
               <section className="analysis-section">
@@ -510,9 +524,25 @@ export default function Evaluation() {
                     ))}
                   </select>
                 </label>
+                <label>
+                  Outcome
+                  <select value={outcomeFilter} onChange={(e) => { setOutcomeFilter(e.target.value); setPage(1); }}>
+                    <option value="all">All outcomes</option>
+                    <option value="passed">Passed automatic checks</option>
+                    <option value="failed">Failed automatic checks</option>
+                  </select>
+                </label>
+                <label>
+                  Task type
+                  <select value={taskFilter} onChange={(e) => { setTaskFilter(e.target.value); setPage(1); }}>
+                    <option value="all">All task types</option>
+                    {taskTypes.map((type) => <option value={type} key={type}>{type.replaceAll("_", " ")}</option>)}
+                  </select>
+                </label>
+                <button className="jump-failures" onClick={() => { setOutcomeFilter("failed"); setPage(1); }}>Jump to failures</button>
               </div>
               <p className="muted">
-                {rows.length} recorded predictions · select a case to inspect
+                {rows.length} matching predictions · showing {pagedRows.length} per page · select a case to inspect
                 its expected behavior, actual answer and evidence.
               </p>
               <div
@@ -531,7 +561,7 @@ export default function Evaluation() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
+                    {pagedRows.map((r) => (
                       <tr key={r.case_id + r.model}>
                         <td>
                           <button
@@ -563,6 +593,7 @@ export default function Evaluation() {
                   </tbody>
                 </table>
               </div>
+              {rows.length > 25 && <div className="pagination"><span>Page {page} of {pageCount}</span><div><button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>Previous</button><button disabled={page === pageCount} onClick={() => setPage((p) => p + 1)}>Next</button></div></div>}
               {!rows.length && (
                 <p>
                   No matching recorded predictions.{" "}
@@ -570,6 +601,9 @@ export default function Evaluation() {
                     onClick={() => {
                       setQuery("");
                       setModel("all");
+                      setOutcomeFilter("all");
+                      setTaskFilter("all");
+                      setPage(1);
                     }}
                   >
                     Reset search

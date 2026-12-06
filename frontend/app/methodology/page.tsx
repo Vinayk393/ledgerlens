@@ -12,6 +12,18 @@ export default function Page() {
             A frozen source, explicit calculations, inspectable evidence.
           </p>
         </div>
+        <section className="architecture-strip" aria-labelledby="architecture-title">
+          <div><p className="eyebrow">System architecture</p><h2 id="architecture-title">One frozen data path, two independent query paths.</h2></div>
+          <ol className="architecture-flow">
+            <li><strong>HTTPX</strong><span>bounded CFPB CSV retrieval</span></li>
+            <li><strong>Polars / Parquet</strong><span>audit + preparation</span></li>
+            <li><strong>PostgreSQL</strong><span>application queries</span></li>
+            <li><strong>DuckDB</strong><span>independent reconciliation</span></li>
+            <li><strong>FastAPI / MCP / Ollama</strong><span>bounded analytical tools</span></li>
+            <li><strong>Static Next.js</strong><span>public aggregate export</span></li>
+          </ol>
+          <p className="muted">PostgreSQL and DuckDB query the same frozen snapshot independently; the browser receives selected aggregates and bounded records, never the full raw database.</p>
+        </section>
         <section className="analysis-section">
           <h2>Coverage and provenance</h2>
           <p>

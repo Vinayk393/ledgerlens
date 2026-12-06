@@ -12,7 +12,7 @@ for (const width of [390, 768, 1440]) {
     page.on("pageerror", (e) => errors.push(e.message));
     const requests: string[] = [];
     page.on("request", (r) => requests.push(r.url()));
-    await page.goto("/");
+    await page.goto("/explore/");
     await expect(
       page.getByRole("heading", {
         name: "Credit-card complaints",
@@ -165,7 +165,7 @@ for (const width of [390, 768, 1440]) {
   });
   test(`Accessible editorial controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/");
+    await page.goto("/explore/");
     await expect(page.locator(".finding")).toBeVisible();
     expect(
       (
@@ -191,7 +191,7 @@ for (const width of [390, 768, 1440]) {
 test("keyboard, empty examples and existing status behavior", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/explore/");
   await expect(page.locator(".finding")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(
@@ -215,7 +215,7 @@ test("real loading failure and retry", async ({ page }) => {
   await page.route("**/data/shards/CA.json", (r) =>
     r.fulfill({ status: 503, body: "Unavailable" }),
   );
-  await page.goto("/");
+  await page.goto("/explore/");
   await expect(page.locator(".error[role=alert]")).toContainText(
     "could not be loaded",
   );

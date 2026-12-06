@@ -70,6 +70,15 @@ for (const width of [390, 768, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+test("Evaluation outcome and task filters surface recorded failures", async ({ page }) => {
+  await page.goto("/evaluation/");
+  await page.getByRole("button", { name: "Jump to failures" }).click();
+  await expect(page.getByText("held_out-39").first()).toBeVisible();
+  await page.getByLabel("Task type").selectOption("tool_failure");
+  await expect(page.getByText("held_out-39").first()).toBeVisible();
+  await expect(page.getByText("held_out-40").first()).toBeVisible();
+  await expect(page.getByText("development-01")).toHaveCount(0);
+});
 test("Evaluation downloads never manufacture reviewed scores", async ({
   request,
 }) => {

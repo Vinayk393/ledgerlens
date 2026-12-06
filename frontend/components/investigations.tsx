@@ -76,7 +76,9 @@ export default function Investigations() {
         setIndex(data);
         const id = new URLSearchParams(location.search).get("run");
         setSelected(
-          data.runs.some((r) => r.id === id) ? id! : (data.runs[0]?.id ?? ""),
+          data.runs.some((r) => r.id === id)
+            ? id!
+            : (data.runs.find((r) => r.id === "b0381a0b-dfca-4cc2-9d33-21f21110327f")?.id ?? data.runs[0]?.id ?? ""),
         );
         setLoading(false);
       })
@@ -89,7 +91,7 @@ export default function Investigations() {
     const back = () =>
       setSelected(
         new URLSearchParams(location.search).get("run") ??
-          index?.runs[0]?.id ??
+          index?.runs.find((r) => r.id === "b0381a0b-dfca-4cc2-9d33-21f21110327f")?.id ?? index?.runs[0]?.id ??
           "",
       );
     window.addEventListener("popstate", back);
@@ -164,7 +166,7 @@ export default function Investigations() {
     if (!f?.a || !f.b) return "/";
     const quarter = (d: string) =>
       `${d.slice(0, 4)}-Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1}`;
-    return `/?${new URLSearchParams({ state: f.a.state ?? "ALL", company: f.a.company ?? "", issue: f.a.issue ?? "", a: quarter(f.a.start), b: quarter(f.b.start) })}`;
+    return `/explore/?${new URLSearchParams({ state: f.a.state ?? "ALL", company: f.a.company ?? "", issue: f.a.issue ?? "", a: quarter(f.a.start), b: quarter(f.b.start) })}`;
   })();
   return (
     <>
@@ -178,9 +180,7 @@ export default function Investigations() {
           <p>
             These are actual local model runs. No live inference is simulated.
           </p>
-          <p>
-            <a href="/local/">Ask a new question with the local application</a>
-          </p>
+          <RunLocallyCard />
         </div>
         {error && (
           <p className="error" role="alert">
@@ -222,6 +222,12 @@ export default function Investigations() {
                     Saved model run · {run.settings.model}
                   </div>
                   <h2>{run.question}</h2>
+                  <div className="run-badges" aria-label="Recording summary">
+                    <span className="mono-pill">{run.settings.model}</span>
+                    <span className="mono-pill">{(run.elapsed_ms / 1000).toFixed(1)} s</span>
+                    <span className="mono-pill">{fmt(run.token_usage)} tokens</span>
+                    <span className="mono-pill">{run.events.length} tool {run.events.length === 1 ? "call" : "calls"}</span>
+                  </div>
                   <p className="muted">
                     Recorded{" "}
                     {new Date(run.created_at).toLocaleString("en-US", {
@@ -457,5 +463,19 @@ export default function Investigations() {
         )}
       </main>
     </>
+  );
+}
+
+export function RunLocallyCard() {
+  return (
+    <aside className="run-locally-card">
+      <div>
+        <p className="eyebrow">Want live local analysis?</p>
+        <h2>Run LedgerLens locally</h2>
+        <p>This public site intentionally serves saved artifacts only. Start the API, PostgreSQL and Ollama on your machine to ask a new question.</p>
+      </div>
+      <pre><code>docker compose up -d{"\n"}ollama pull qwen3:4b{"\n"}scripts/local.sh api</code></pre>
+      <a href="https://github.com/Vinayk393/ledgerlens">View setup and source on GitHub</a>
+    </aside>
   );
 }

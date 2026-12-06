@@ -24,5 +24,6 @@ frontend/playwright-report/
 !/outputs/evaluation-1440-full.png
 !/outputs/evaluation-390-full.png
 !/outputs/ledgerlens-walkthrough.webm
+!/outputs/ledgerlens-recruiter-walkthrough.gif
 
 .ruff_cache/
