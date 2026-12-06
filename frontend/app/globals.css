@@ -19,13 +19,24 @@ html {
 body {
   margin: 0;
   background: var(--background);
-  background-image: linear-gradient(rgba(23,43,64,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(23,43,64,.025) 1px, transparent 1px);
-  background-size: 32px 32px;
   color: var(--text);
   font:
     16px/1.6 var(--font-geist-sans),
     sans-serif;
   font-variant-numeric: tabular-nums;
+  isolation: isolate;
+}
+/* Keep the archival ledger texture decorative, rather than making it the
+   computed background of every text node (which also keeps contrast checks
+   deterministic). */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-image: linear-gradient(rgba(23,43,64,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(23,43,64,.025) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 button,
 input,

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect } from "react";
 import SiteHeader from "./site-header";
 
 const pillars = [
@@ -7,6 +10,16 @@ const pillars = [
 ];
 
 export default function Cover() {
+  useEffect(() => {
+    const routes: Record<string, string> = {
+      "#investigations": "/investigations/",
+      "#evaluation": "/evaluation/",
+      "#methodology": "/methodology/",
+    };
+    const destination = routes[window.location.hash];
+    if (destination) window.location.replace(destination);
+  }, []);
+
   return (
     <>
       <SiteHeader active="home" />
@@ -33,7 +46,7 @@ export default function Cover() {
             <article className="proof-card reveal r3" aria-label="Claim verification preview">
               <div className="proof-head"><span>CLAIM</span><span className="verified">VERIFIED</span></div>
               <p className="proof-claim">California complaints increased by <strong>751</strong> between Q2 and Q3 2025.</p>
-              <div className="proof-flow" aria-label="Claim to tool call to verified record">
+              <div className="proof-flow">
                 <span>Claim</span><i /> <span className="mono-pill">compare_periods</span><i /> <span>Frozen CFPB record set</span>
               </div>
               <dl>
