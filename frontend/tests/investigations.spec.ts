@@ -97,7 +97,7 @@ test("Methodology and evaluation retain honest source/evaluation limitations", a
     "Full-task accuracy and evidence-support scores withheld",
   );
   await expect(page.locator("table").first()).toContainText(
-    "Awaiting human review",
+    "Not yet reviewed",
   );
   expect(
     (

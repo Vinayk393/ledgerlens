@@ -151,7 +151,7 @@ export default function Investigations() {
   }[];
   const largest = Math.max(1, ...rows.map((r) => Math.abs(r.difference)));
   const manualURL = (() => {
-    if (!run) return "/";
+    if (!run) return "/explore/";
     const f = comparison?.normalized_filters as
       | {
           a?: {
@@ -163,7 +163,7 @@ export default function Investigations() {
           b?: { start: string };
         }
       | undefined;
-    if (!f?.a || !f.b) return "/";
+    if (!f?.a || !f.b) return "/explore/";
     const quarter = (d: string) =>
       `${d.slice(0, 4)}-Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1}`;
     return `/explore/?${new URLSearchParams({ state: f.a.state ?? "ALL", company: f.a.company ?? "", issue: f.a.issue ?? "", a: quarter(f.a.start), b: quarter(f.b.start) })}`;
