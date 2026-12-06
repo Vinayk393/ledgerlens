@@ -1521,7 +1521,9 @@ footer p {
 .route-list span { color: var(--secondary); font-size: 15px; }
 .reveal { animation: reveal .62s both ease-out; }
 .r2 { animation-delay: .08s; }.r3 { animation-delay: .16s; }.r4 { animation-delay: .24s; }.r5 { animation-delay: .32s; }
-@keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+/* Do not animate text opacity: partially transparent copy can briefly fall
+   below WCAG contrast even when the settled palette passes. */
+@keyframes reveal { from { transform: translateY(12px); } to { transform: translateY(0); } }
 
 .run-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
 .run-locally-card { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px 28px; padding: 24px; border: 1px solid #c3ccd2; background: rgba(255,254,250,.86); }
