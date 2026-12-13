@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,11 +25,22 @@ def run_v1_1_gate(
 ) -> dict:
     parquet = parquet_path or (ROOT / "data/processed/complaints.parquet")
     manifest = build_cases(parquet, version="ledgerlens-cases-v1.1")
-    cases_by_id = {c["id"]: c for c in manifest["cases"]}
+    cases = manifest["cases"]
+    if os.getenv("LEDGERLENS_FIXTURE") == "1":
+        # CI fixture only contains CA, NY, MISSING shards; evaluate all matching + all abstention/clarification cases.
+        ci_states = {"CA", "NY", "MISSING", None}
+        cases = [
+            c
+            for c in cases
+            if c["expected_status"] in ("unsupported", "clarification")
+            or (c.get("workflow_input") or {}).get("arguments", {}).get("state")
+            in ci_states
+        ]
+    cases_by_id = {c["id"]: c for c in cases}
     tools = FixtureTools(engine())
 
     predictions = []
-    for case in manifest["cases"]:
+    for case in cases:
         tools.fixture = case.get("fixture")
         record = baseline(tools, case)
         scoring = score_prediction(record, case, parquet)
@@ -68,7 +80,8 @@ def run_v1_1_gate(
 
     return {
         "version": manifest["version"],
-        "case_count": len(manifest["cases"]),
+        "case_count": len(cases),
+        "fixture_mode": os.getenv("LEDGERLENS_FIXTURE") == "1",
         "summary": summary,
         "rates": {
             "automatic_checks": round(auto_rate, 4),
