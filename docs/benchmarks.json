@@ -1,0 +1,125 @@
+{
+  "snapshot_id": "cfpb-2024-2025-2737cb4ab976",
+  "row_count": 165967,
+  "runs_per_query": 5,
+  "explain_before": {
+    "state_quarter_filter": {
+      "execution_time_ms": 3.756,
+      "planning_time_ms": 0.047,
+      "shared_hit_blocks": 989,
+      "shared_read_blocks": 0,
+      "actual_rows": 15,
+      "node_types": [
+        "Sort",
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "BitmapAnd",
+        "Bitmap Index Scan",
+        "Bitmap Index Scan"
+      ]
+    },
+    "company_date_filter": {
+      "execution_time_ms": 2.605,
+      "planning_time_ms": 0.044,
+      "shared_hit_blocks": 794,
+      "shared_read_blocks": 0,
+      "actual_rows": 1,
+      "node_types": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "BitmapAnd",
+        "Bitmap Index Scan",
+        "Bitmap Index Scan"
+      ]
+    },
+    "trgm_company_ilike": {
+      "execution_time_ms": 0.225,
+      "planning_time_ms": 0.143,
+      "shared_hit_blocks": 26,
+      "shared_read_blocks": 0,
+      "actual_rows": 25,
+      "node_types": [
+        "Limit",
+        "Incremental Sort",
+        "Index Scan"
+      ]
+    },
+    "keyset_cursor_page": {
+      "execution_time_ms": 0.128,
+      "planning_time_ms": 0.03,
+      "shared_hit_blocks": 9,
+      "shared_read_blocks": 0,
+      "actual_rows": 25,
+      "node_types": [
+        "Limit",
+        "Incremental Sort",
+        "Index Scan"
+      ]
+    }
+  },
+  "explain_after": {
+    "state_quarter_filter": {
+      "execution_time_ms": 1.39,
+      "planning_time_ms": 0.06,
+      "shared_hit_blocks": 1224,
+      "shared_read_blocks": 0,
+      "actual_rows": 15,
+      "node_types": [
+        "Sort",
+        "Aggregate",
+        "Index Scan"
+      ]
+    },
+    "company_date_filter": {
+      "execution_time_ms": 0.267,
+      "planning_time_ms": 0.066,
+      "shared_hit_blocks": 6,
+      "shared_read_blocks": 0,
+      "actual_rows": 1,
+      "node_types": [
+        "Aggregate",
+        "Index Only Scan"
+      ]
+    },
+    "trgm_company_ilike": {
+      "execution_time_ms": 0.219,
+      "planning_time_ms": 0.17,
+      "shared_hit_blocks": 26,
+      "shared_read_blocks": 0,
+      "actual_rows": 25,
+      "node_types": [
+        "Limit",
+        "Incremental Sort",
+        "Index Scan"
+      ]
+    },
+    "keyset_cursor_page": {
+      "execution_time_ms": 0.04,
+      "planning_time_ms": 0.049,
+      "shared_hit_blocks": 5,
+      "shared_read_blocks": 0,
+      "actual_rows": 25,
+      "node_types": [
+        "Limit",
+        "Index Scan"
+      ]
+    }
+  },
+  "pg_vs_duckdb": {
+    "rollup_state_issue": {
+      "postgres_median_ms": 27.147,
+      "duckdb_median_ms": 4.464,
+      "duckdb_speedup_x": 6.08
+    },
+    "monthly_company_top20": {
+      "postgres_median_ms": 77.326,
+      "duckdb_median_ms": 8.54,
+      "duckdb_speedup_x": 9.05
+    },
+    "ca_q2_vs_q3_2025_by_issue": {
+      "postgres_median_ms": 3.538,
+      "duckdb_median_ms": 2.965,
+      "duckdb_speedup_x": 1.19
+    }
+  }
+}

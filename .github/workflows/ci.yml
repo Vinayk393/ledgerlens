@@ -32,6 +32,7 @@ jobs:
       - run: backend/.venv/bin/python -m ledgerlens.ingestion.load
       - run: backend/.venv/bin/python -m ledgerlens.ingestion.load
       - run: backend/.venv/bin/pytest -q backend/tests
+      - run: backend/.venv/bin/python -m ledgerlens.evaluation.ci_gate --min-accuracy 0.98 --min-citation 0.98 --min-abstention 0.95 --min-injection 0.95
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15

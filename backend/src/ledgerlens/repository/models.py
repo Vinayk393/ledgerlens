@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from sqlalchemy import JSON, Date, ForeignKey, String, Text
+from sqlalchemy import JSON, Date, ForeignKey, Index, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -18,6 +18,32 @@ class Snapshot(Base):
 
 class Complaint(Base):
     __tablename__ = "complaints"
+    __table_args__ = (
+        Index(
+            "ix_complaints_snap_state_date",
+            "snapshot_id",
+            "state",
+            "date_received",
+        ),
+        Index(
+            "ix_complaints_snap_company_date",
+            "snapshot_id",
+            "company",
+            "date_received",
+        ),
+        Index(
+            "ix_complaints_snap_issue_date",
+            "snapshot_id",
+            "issue",
+            "date_received",
+        ),
+        Index(
+            "ix_complaints_snap_date_id",
+            "snapshot_id",
+            "date_received",
+            "complaint_id",
+        ),
+    )
     snapshot_id: Mapped[str] = mapped_column(
         ForeignKey("snapshots.id"), primary_key=True
     )
