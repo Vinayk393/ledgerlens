@@ -1,14 +1,45 @@
-# LedgerLens
+<p align="center">
+  <img src="docs/assets/hero-banner.png" alt="LedgerLens — Evidence-First Consumer Finance Research" width="100%" />
+</p>
 
-**An evidence-first research workspace for consumer-finance complaints.** LedgerLens turns a question about CFPB credit-card complaints into inspectable counts, period comparisons, source records and model tool traces—without asking a reader to trust an opaque AI summary.
+**An evidence-first research workspace for consumer-finance complaints that turns questions into inspectable counts, source records, and MCP tool traces.**
 
-[Live demo](https://ledgerlens-umber.vercel.app) · [Explore the data](https://ledgerlens-umber.vercel.app/explore/) · [Recorded investigations](https://ledgerlens-umber.vercel.app/investigations/) · [Evaluation artifacts](https://ledgerlens-umber.vercel.app/evaluation/)
+[**Live Demo →**](https://ledgerlens-umber.vercel.app) · [Explore the data](https://ledgerlens-umber.vercel.app/explore/) · [Recorded investigations](https://ledgerlens-umber.vercel.app/investigations/) · [Evaluation artifacts](https://ledgerlens-umber.vercel.app/evaluation/)
 
-`Python 3.12` `FastAPI` `PostgreSQL` `DuckDB` `Polars` `Parquet` `Ollama / Qwen3` `MCP` `Next.js` `TypeScript` `ECharts` `Playwright`
+- **165,967 Frozen CFPB Complaints:** `Credit card` records (2024–2025; `637` missing state), independently reconciled between PostgreSQL and DuckDB over versioned Parquet.
+- **FastAPI + MCP Tool Parity:** Bounded `Qwen3 4B/8B` tool-calling agent and stdio MCP server share the exact same typed analytical functions across `13` saved local investigations.
+- **52 Backend + 28 Local / 22 Hosted Playwright Checks:** Verified across 390px, 768px, and 1440px viewports (`55/60` Qwen3 4B, `57/60` Qwen3 8B, `60/60` structured baseline automatic checks).
+
+---
+
+## Dashboard & Walkthrough
+
+<p align="center">
+  <img src="outputs/explore-revised-1440.png" alt="LedgerLens question, evidence, and answer explorer" width="100%" />
+</p>
+<p align="center"><em>Data Explorer (`1440px`): question → reconciled complaint counts → inspectable source records.</em></p>
+
+<details>
+<summary>Watch the recruiter walkthrough GIF &amp; inspect a recorded investigation</summary>
 
 ![LedgerLens recruiter walkthrough](outputs/ledgerlens-recruiter-walkthrough.gif)
 
-## Verified metrics
+![LedgerLens recorded investigations](outputs/investigations-1440-full.png)
+
+</details>
+
+---
+
+## Evaluation & Dataset Coverage
+
+<p align="center">
+  <img src="docs/assets/eval-chart.png" alt="LedgerLens evaluation and dataset coverage chart" width="100%" />
+</p>
+
+> **Evaluation Scope & Limitations:** The `60`-case benchmark (`20` dev, `40` held-out; `180` saved predictions) reports **automatic checks** (`60/60` structured, `55/60` Qwen3 4B v20, `57/60` Qwen3 8B v21) across differing prompt protocols and Ollama runtime versions—not a controlled 4B-vs-8B comparison or human-reviewed semantic accuracy. Complaint volume is not a complaint rate or measure of company quality; CFPB narratives are unavailable in this frozen release.
+
+<details>
+<summary>Full verified metrics table</summary>
 
 | Measure | Verified value | What it means |
 | --- | ---: | --- |
@@ -18,6 +49,10 @@
 | Evaluation | **60 cases / 180 predictions** | One structured workflow and two recorded Qwen3 workflows, with downloadable per-case artifacts. |
 | Automatic checks | **60/60 · 55/60 · 57/60** | Structured workflow, Qwen3 4B v20, Qwen3 8B v21 respectively. These are not human-review scores. |
 | Shared tool surface | **FastAPI + MCP parity** | The API, local agent and stdio MCP server use the same typed analytical functions. |
+
+</details>
+
+---
 
 ## Architecture
 
@@ -36,60 +71,37 @@ flowchart LR
   J --> K[Next.js public site]
 ```
 
-## What the public site does
+The Vercel deployment is a static export requiring no hosted database or Ollama process; it serves real aggregate shards, selected source records, `13` recorded investigations, and all evaluation artifacts.
 
-The Vercel deployment is a static export: it works without a hosted database, Ollama process or remote model account. It includes real aggregate shards, selected source records, 13 actual recorded investigations and all published evaluation artifacts. It excludes raw CFPB downloads, local database files, model files, credentials and runtime checkpoints.
+---
 
-Complaint volume is not a customer complaint rate, a measure of company quality, or evidence of causation. CFPB narratives are unavailable in this frozen upstream release; LedgerLens does not invent text or citations.
+## Run locally & verify
 
-## Run locally
-
-Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24, Docker Desktop and [Ollama](https://ollama.com/).
+Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24, Docker Desktop, and [Ollama](https://ollama.com/).
 
 ```sh
 uv sync --project backend --frozen
 docker compose up -d
 ollama pull qwen3:4b
 
-# Recreate/import the documented snapshot when raw cache is available
 backend/.venv/bin/python -m ledgerlens.ingestion.fetch
 backend/.venv/bin/python -m ledgerlens.ingestion.prepare
 backend/.venv/bin/alembic -c backend/alembic.ini upgrade head
 backend/.venv/bin/python -m ledgerlens.ingestion.load
 backend/.venv/bin/python -m ledgerlens.export.public
 
-npm ci --prefix frontend
-npm run build --prefix frontend
+npm ci --prefix frontend && npm run build --prefix frontend
 python3 scripts/static_preview.py
 ```
 
-For local free-text investigation, start the API in another terminal:
-
 ```sh
+# Local free-text investigation API + stdio MCP server
 scripts/local.sh api
-# then open http://127.0.0.1:8000/local/
-```
-
-The official SDK MCP adapter is a separate stdio process:
-
-```sh
 backend/.venv/bin/python -m ledgerlens.mcp.server
-```
 
-## Verification
-
-```sh
-# Full snapshot integration checks require PostgreSQL with the imported snapshot.
+# Tests
 LEDGERLENS_INTEGRATION=1 backend/.venv/bin/pytest -q backend/tests
-
-npm run build --prefix frontend
 npm run test:e2e --prefix frontend
 ```
 
-The final release passed 52 backend/integration tests, 28 local Playwright checks and 22 hosted-production checks across 390px, 768px and 1440px viewports. CI fixture tests are software checks, not model-accuracy measurements.
-
-## Evaluation scope
-
-The published evaluation contains 60 authored cases (20 development, 40 held-out) and 180 saved predictions. The structured baseline passed 60/60 automatic checks; Qwen3 4B v20 passed 55/60 and Qwen3 8B v21 passed 57/60. These runs differ in prompt protocol and Ollama runtime version, so they are descriptive records—not a controlled 4B-versus-8B comparison. Human full-task success and semantic evidence-support review remain explicitly unreviewed and withheld.
-
-See [data sources](docs/data-sources.md), [evaluation protocol](docs/evaluation.md), [architecture](docs/architecture.md) and [implementation evidence](PLAN.md) for full provenance and limitations.
+See [data sources](docs/data-sources.md), [evaluation protocol](docs/evaluation.md), [architecture](docs/architecture.md), and [implementation evidence](PLAN.md) for full provenance.
